@@ -70,6 +70,100 @@
       color: #fafaf9;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
     }
+
+    /* Day / Light Theme Overrides */
+    body.theme-day {
+      background: radial-gradient(circle at 50% 0%, #ede8df 0%, #dfd9ce 75%);
+      color: #18181b;
+    }
+    body.theme-day .phone-shell {
+      background-color: #f7f5f0 !important;
+      border-color: #d6d0c4 !important;
+    }
+    body.theme-day .day-status-bar,
+    body.theme-day #app-viewport {
+      background-color: #f7f5f0 !important;
+      color: #18181b;
+    }
+    body.theme-day .day-status-bar .text-zinc-100,
+    body.theme-day .day-status-bar .text-zinc-200 {
+      color: #18181b !important;
+    }
+    body.theme-day .glass-bar {
+      background: rgba(247, 245, 240, 0.9) !important;
+      border-top-color: #e2ddd3 !important;
+    }
+    body.theme-day .ios-segment-active {
+      background: #ffffff !important;
+      color: #18181b !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12) !important;
+    }
+    body.theme-day .text-white { color: #18181b !important; }
+    body.theme-day .text-zinc-100 { color: #27272a !important; }
+    body.theme-day .text-zinc-200 { color: #3f3f46 !important; }
+    body.theme-day .text-zinc-300 { color: #52525b !important; }
+    body.theme-day .text-zinc-400 { color: #6b7280 !important; }
+    body.theme-day .text-zinc-500 { color: #71717a !important; }
+    body.theme-day .text-amber-400 { color: #b45309 !important; }
+    body.theme-day .text-amber-300 { color: #b45309 !important; }
+    body.theme-day .text-amber-200 { color: #92400e !important; }
+    body.theme-day .text-emerald-300,
+    body.theme-day .text-emerald-400 { color: #047857 !important; }
+    body.theme-day .text-rose-300,
+    body.theme-day .text-rose-200 { color: #be123c !important; }
+    body.theme-day .text-sky-300,
+    body.theme-day .text-sky-200 { color: #0369a1 !important; }
+    body.theme-day .bg-zinc-900,
+    body.theme-day .bg-zinc-900\/90,
+    body.theme-day .bg-zinc-900\/80,
+    body.theme-day .bg-zinc-900\/60,
+    body.theme-day .bg-zinc-900\/40 {
+      background-color: #ffffff !important;
+    }
+    body.theme-day .bg-zinc-950,
+    body.theme-day .bg-zinc-950\/80,
+    body.theme-day .bg-\[\#0c0c0f\],
+    body.theme-day .bg-\[\#0c0c0f\]\/95 {
+      background-color: #f1ede4 !important;
+    }
+    body.theme-day .bg-zinc-800,
+    body.theme-day .bg-zinc-800\/90,
+    body.theme-day .bg-zinc-800\/80 {
+      background-color: #e7e2d8 !important;
+    }
+    body.theme-day .bg-black\/45,
+    body.theme-day .bg-black\/60,
+    body.theme-day .bg-black\/70 {
+      background-color: #f4f1ea !important;
+    }
+    body.theme-day .border-zinc-800,
+    body.theme-day .border-zinc-800\/90,
+    body.theme-day .border-zinc-800\/80,
+    body.theme-day .border-zinc-800\/70,
+    body.theme-day .border-zinc-800\/60,
+    body.theme-day .border-zinc-700,
+    body.theme-day .border-zinc-700\/80,
+    body.theme-day .border-zinc-700\/70 {
+      border-color: #e2ddd3 !important;
+    }
+    body.theme-day .divide-zinc-800\/70 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #e7e2d8 !important;
+    }
+    body.theme-day .from-zinc-900\/90 {
+      --tw-gradient-from: #ebe6dc !important;
+    }
+    body.theme-day .to-\[\#0c0c0f\] {
+      --tw-gradient-to: #f7f5f0 !important;
+    }
+    /* Keep viewfinder dark overlay legible over album art in Day mode */
+    body.theme-day .vf-overlay-text { color: #ffffff !important; }
+    body.theme-day .vf-overlay-sub { color: #e4e4e7 !important; }
+    body.theme-day .vf-pill { background-color: rgba(0, 0, 0, 0.72) !important; color: #f4f4f5 !important; }
+    body.theme-day #quick-open-story { background-color: rgba(24, 24, 27, 0.75) !important; color: #ffffff !important; border: 1px solid rgba(255,255,255,0.22) !important; }
+    body.theme-day .bg-amber-400 { color: #18181b !important; }
+    body.theme-day #shutter-btn { border-color: #27272a !important; }
+    body.theme-day #shutter-btn > span { background-color: #18181b !important; }
+    body.theme-day #shutter-btn svg { color: #fafaf9 !important; stroke: #fafaf9 !important; }
   </style>
 </head>
 <body class="flex items-center justify-center sm:p-4">
@@ -78,7 +172,7 @@
   <div class="phone-shell relative w-full max-w-[430px] bg-[#0c0c0f] sm:rounded-[44px] sm:border-[6px] sm:border-zinc-800 sm:shadow-[0_24px_80px_rgba(0,0,0,0.85)] flex flex-col overflow-hidden">
 
     <!-- iOS Status Bar + Dynamic Island (Desktop preview only; real iPhones use native status bar) -->
-    <div class="hidden sm:flex shrink-0 h-11 px-6 items-center justify-between bg-[#0c0c0f]/90 z-30 select-none">
+    <div class="day-status-bar hidden sm:flex shrink-0 h-11 px-6 items-center justify-between bg-[#0c0c0f]/90 z-30 select-none">
       <span class="text-xs font-semibold tracking-tight text-zinc-100" id="status-time">9:41</span>
       <div class="w-24 h-6 bg-black rounded-full border border-zinc-800/80 flex items-center justify-end pr-2">
         <span class="w-2 h-2 rounded-full bg-emerald-500/80" id="camera-dot" title="Camera active"></span>
@@ -119,21 +213,25 @@
     </div>
 
     <!-- iOS Bottom Tab Bar -->
-    <nav class="shrink-0 glass-bar border-t border-zinc-800/80 px-6 pt-2 pb-5 z-30 flex items-center justify-around">
-      <button type="button" data-tab="scan" class="tab-btn flex flex-col items-center gap-1 min-w-[64px] py-1 transition-colors">
+    <nav class="shrink-0 glass-bar border-t border-zinc-800/80 px-3 pt-2 pb-5 z-30 flex items-center justify-around">
+      <button type="button" data-tab="scan" class="tab-btn flex flex-col items-center gap-1 min-w-[56px] py-1 transition-colors">
         <i data-lucide="scan-line" class="w-5 h-5"></i>
-        <span class="text-[11px] font-medium">Scan</span>
+        <span class="text-[11px] font-medium" data-i18n="tabScan">Scan</span>
       </button>
-      <button type="button" data-tab="story" class="tab-btn flex flex-col items-center gap-1 min-w-[64px] py-1 transition-colors">
+      <button type="button" data-tab="story" class="tab-btn flex flex-col items-center gap-1 min-w-[56px] py-1 transition-colors">
         <i data-lucide="disc-3" class="w-5 h-5"></i>
-        <span class="text-[11px] font-medium">Story</span>
+        <span class="text-[11px] font-medium" data-i18n="tabStory">Story</span>
       </button>
-      <button type="button" data-tab="crate" class="tab-btn relative flex flex-col items-center gap-1 min-w-[64px] py-1 transition-colors">
+      <button type="button" data-tab="crate" class="tab-btn relative flex flex-col items-center gap-1 min-w-[56px] py-1 transition-colors">
         <div class="relative">
           <i data-lucide="library" class="w-5 h-5"></i>
           <span id="crate-badge" class="hidden absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-amber-400 text-zinc-950 text-[10px] font-bold flex items-center justify-center">0</span>
         </div>
-        <span class="text-[11px] font-medium">My Crate</span>
+        <span class="text-[11px] font-medium" data-i18n="tabCrate">My Crate</span>
+      </button>
+      <button type="button" data-tab="settings" class="tab-btn flex flex-col items-center gap-1 min-w-[56px] py-1 transition-colors">
+        <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+        <span class="text-[11px] font-medium" data-i18n="tabSettings">Settings</span>
       </button>
     </nav>
   </div>
@@ -201,8 +299,8 @@
         titleOrigin: "A quiet double-entendre capturing both the record's introspective, midnight-blue mood and Miles Davis's pivot from strict 12-bar blues toward freer, scale-based 'blue' tonalities.",
         genreInfluence: "Broke jazz out of dense bebop chord changes into modal improvisation—directly inspiring John Coltrane's modal era and even shaping rock harmony (Pink Floyd's Richard Wright cited it as a key influence on 'Breathe').",
         bestPressings: [
-          { name: "1959 US Columbia 6-Eye Mono (CL 1355) & Stereo (CS 8163)", note: "Unmatched 30th Street Studio immediacy; the original mono master tapes no longer exist, making vintage mono pressings irreplaceable." },
-          { name: "Analogue Productions UHQR 45 RPM (Bernie Grundman, Clarity V2)", note: "Modern audiophile reference with ultra-low noise floor, wide dynamics, and pitch-corrected Side A." }
+          { name: "1959 US Columbia 6-Eye Mono (CL 1355) & Stereo (CS 8163)", note: "Unmatched 30th Street Studio immediacy; the original mono master tapes no longer exist, making vintage mono pressings irreplaceable.", discogsUrl: "https://www.discogs.com/release/2252871-Miles-Davis-Kind-Of-Blue" },
+          { name: "Analogue Productions UHQR 45 RPM (Bernie Grundman, Clarity V2)", note: "Modern audiophile reference with ultra-low noise floor, wide dynamics, and pitch-corrected Side A.", discogsUrl: "https://www.discogs.com/search/?q=Miles+Davis+Kind+Of+Blue+UHQR+45+RPM&type=release" }
         ],
         ratings: {
           historic: { score: 9.9, note: "True first-year Columbia 6-Eye Mono; original mono master tapes are lost." },
@@ -221,6 +319,7 @@
           masterUrl: "https://www.discogs.com/master/5460-Miles-Davis-Kind-Of-Blue",
           releaseUrl: "https://www.discogs.com/release/2252871-Miles-Davis-Kind-Of-Blue",
           marketplaceUrl: "https://www.discogs.com/sell/list?master_id=5460&format=Vinyl",
+          releaseId: "2252871",
           releaseLabel: "1959 US Mono LP (Columbia CL 1355) [r2252871]"
         }
       },
@@ -290,8 +389,8 @@
         titleOrigin: "Originally titled 'Yesterday's Gone,' bassist John McVie suggested 'Rumours' because the band's unraveling couples were essentially writing 'journals and diaries' about each other through their songs.",
         genreInfluence: "Fused British blues-rock rhythm sections with California confessional pop-rock, setting a new standard for hyper-clean 24-track vocal and drum production across rock and indie-pop.",
         bestPressings: [
-          { name: "180g 45 RPM 2LP Deluxe (Kevin Gray & Steve Hoffman, AcousTech)", note: "Cut all-analog from the original master tapes; widely hailed as the audiophile benchmark for soundstage and dynamics." },
-          { name: "1977 US Original BSK 3010 (Ken Perry 'KP' / MASTERED BY CAPITOL)", note: "Punchy original Burbank-label pressing in the textured sleeve with fold-out lyric insert." }
+          { name: "180g 45 RPM 2LP Deluxe (Kevin Gray & Steve Hoffman, AcousTech)", note: "Cut all-analog from the original master tapes; widely hailed as the audiophile benchmark for soundstage and dynamics.", discogsUrl: "https://www.discogs.com/search/?q=Fleetwood+Mac+Rumours+45+RPM+2LP+Kevin+Gray&type=release" },
+          { name: "1977 US Original BSK 3010 (Ken Perry 'KP' / MASTERED BY CAPITOL)", note: "Punchy original Burbank-label pressing in the textured sleeve with fold-out lyric insert.", discogsUrl: "https://www.discogs.com/release/7943027-Fleetwood-Mac-Rumours" }
         ],
         ratings: {
           historic: { score: 8.8, note: "Original 1977 textured-sleeve US pressing featuring Ken Perry's debut lacquer cut and Burbank label." },
@@ -310,6 +409,7 @@
           masterUrl: "https://www.discogs.com/master/38722",
           releaseUrl: "https://www.discogs.com/release/7943027-Fleetwood-Mac-Rumours",
           marketplaceUrl: "https://www.discogs.com/sell/list?master_id=38722&format=Vinyl",
+          releaseId: "7943027",
           releaseLabel: "1977 US Winchester Pressing (BSK 3010) [r7943027]"
         }
       },
@@ -376,8 +476,8 @@
         titleOrigin: "An allusion to lunacy and modern-life pressures rather than astronomy. Pink Floyd temporarily renamed it 'Eclipse' in 1972 because British band Medicine Head had an LP called 'Dark Side of the Moon'—then reclaimed the title after Medicine Head's record flopped.",
         genreInfluence: "Fused rock with electronic synthesizers (EMS VCS 3 / Synthi AKS), tape loops, and seamless segues—creating the blueprint for progressive rock and modern art-rock from Radiohead to Tame Impala.",
         bestPressings: [
-          { name: "1973 UK 1st Pressing (Harvest SHVL 804, A-2/B-2 Solid Blue Prism)", note: "The undisputed grail for both collectors and audiophiles; near-mint copies have sold for over $11,800–$13,000." },
-          { name: "1981 Mobile Fidelity Sound Lab (MoFi) UHQR Half-Speed Master", note: "Limited to 2,000 numbered copies on thick virgin vinyl with extraordinary dynamic range." }
+          { name: "1973 UK 1st Pressing (Harvest SHVL 804, A-2/B-2 Solid Blue Prism)", note: "The undisputed grail for both collectors and audiophiles; near-mint copies have sold for over $11,800–$13,000.", discogsUrl: "https://www.discogs.com/release/1873013-Pink-Floyd-The-Dark-Side-Of-The-Moon" },
+          { name: "1981 Mobile Fidelity Sound Lab (MoFi) UHQR Half-Speed Master", note: "Limited to 2,000 numbered copies on thick virgin vinyl with extraordinary dynamic range.", discogsUrl: "https://www.discogs.com/search/?q=Pink+Floyd+Dark+Side+Of+The+Moon+UHQR+MFSL&type=release" }
         ],
         ratings: {
           historic: { score: 10.0, note: "True UK first issue with solid light-blue prism label, Gramophone Co. rim text, posters & stickers." },
@@ -396,6 +496,7 @@
           masterUrl: "https://www.discogs.com/master/10362-Pink-Floyd-The-Dark-Side-Of-The-Moon",
           releaseUrl: "https://www.discogs.com/release/1873013-Pink-Floyd-The-Dark-Side-Of-The-Moon",
           marketplaceUrl: "https://www.discogs.com/sell/list?master_id=10362&format=Vinyl",
+          releaseId: "1873013",
           releaseLabel: "1973 UK 1st Pressing (Harvest SHVL 804) [r1873013]"
         }
       }
@@ -441,47 +542,424 @@
     };
     const SERVICE_ORDER = ["apple", "spotify", "tidal"];
 
+    const LANGUAGES = {
+      en: { code: "en", nativeName: "English", flag: "🇺🇸" },
+      ru: { code: "ru", nativeName: "Русский", flag: "🇷🇺" },
+      es: { code: "es", nativeName: "Español", flag: "🇪🇸" },
+      fr: { code: "fr", nativeName: "Français", flag: "🇫🇷" }
+    };
+    const LANG_ORDER = ["en", "ru", "es", "fr"];
+
+    const I18N = {
+      en: {
+        tabScan: "Scan", tabStory: "Story", tabCrate: "My Crate", tabSettings: "Settings",
+        pointVinyl: "Point at a Vinyl", photo: "Photo", coverArt: "Cover Art", labelDeadwax: "Label & Deadwax",
+        visionReady: "Vision Ready • Align Jacket", testClassic: "Test with a Classic LP", resetPhoto: "Reset photo",
+        tapShutter: "Tap shutter to scan & uncover the vinyl story", shelfBtn: "Shelf", onShelf: "On Shelf",
+        addToShelf: "Add to Shelf", storyArrow: "Story →", customPhotoLoaded: "Custom Photo Loaded",
+        matchesCatalog: "Matches against Discogs catalog",
+        scanAnother: "Scan Another", streamVia: "Stream via",
+        segStory: "Story", segWhoPlays: "Who Plays", segPressing: "Pressing", segDiscogs: "Discogs",
+        howCameTogether: "How It Came Together", historicImportance: "Why It's Historically Important",
+        whyCalled: "Why It's Called", genreInfluence: "Influence on the Genre",
+        bestPressings: "Best Pressings to Hunt", opensDiscogs: "Opens on Discogs",
+        lpTracklist: "LP Tracklist", spinNext: "Spin Next · Similar Albums",
+        historicValue: "Historic Value", audiophile: "Audiophile",
+        recordingCraft: "Recording & Tape Craft", deadwaxRunout: "Deadwax / Matrix Runout",
+        copy: "Copy", pressingHallmarks: "Pressing Hallmarks",
+        discogsDb: "Discogs Database", addDiscogsCol: "Add to My Discogs Collection",
+        inDiscogsCol: "In Your Discogs Collection", openPressing: "Open Matched Pressing on Discogs",
+        masterRelease: "Master Release (All Pressings)", browseMarket: "Browse Vinyl Marketplace",
+        marketSnapshot: "Collector Market Snapshot",
+        myCrate: "My Crate", scanLp: "Scan LP", filterPlaceholder: "Filter by artist, album, or catalog #",
+        syncUsernameTitle: "Sync Shelf to Your Username", connect: "Connect",
+        emptyShelfTitle: "Your vinyl shelf is empty", openScanner: "Open Camera Scanner",
+        loadDemoLps: "Load 3 Classic LPs to Test", addRemainingDemo: "Add Remaining Demo LPs to Shelf",
+        addToDiscogs: "Add to Discogs", csv: "CSV",
+        settingsTitle: "Settings", settingsSub: "Appearance, language & streaming",
+        appearance: "Appearance", themeDay: "Day", themeNight: "Night", themeAuto: "Auto",
+        themeAutoHint: "Automatically matches your iPhone's system appearance.",
+        themeDayHint: "Warm daylight sleeve palette for bright environments.",
+        themeNightHint: "Low-glare dark studio palette for late-night listening.",
+        languageTitle: "Language", defaultStreaming: "Default Streaming App",
+        cloudProfile: "Cloud Shelf Profile", notSignedIn: "Not signed in",
+        manageInCrate: "Manage in My Crate", signedInAs: "Signed in as"
+      },
+      ru: {
+        tabScan: "Скан", tabStory: "История", tabCrate: "Полка", tabSettings: "Настройки",
+        pointVinyl: "Наведите на пластинку", photo: "Фото", coverArt: "Обложка", labelDeadwax: "Яблоко и матрица",
+        visionReady: "Vision готов • Выровняйте конверт", testClassic: "Тест на классике", resetPhoto: "Сбросить фото",
+        tapShutter: "Нажмите затвор, чтобы узнать историю пластинки", shelfBtn: "На полку", onShelf: "На полке",
+        addToShelf: "На полку", storyArrow: "История →", customPhotoLoaded: "Фото загружено",
+        matchesCatalog: "Поиск по каталогу Discogs",
+        scanAnother: "Новый скан", streamVia: "Слушать в",
+        segStory: "История", segWhoPlays: "Состав", segPressing: "Пресс", segDiscogs: "Discogs",
+        howCameTogether: "Как создавался альбом", historicImportance: "Историческое значение",
+        whyCalled: "Почему так называется", genreInfluence: "Влияние на жанр",
+        bestPressings: "Лучшие прессы для коллекции", opensDiscogs: "Открыть на Discogs",
+        lpTracklist: "Треклист LP", spinNext: "Что послушать дальше",
+        historicValue: "Историч. ценность", audiophile: "Аудиофилия",
+        recordingCraft: "Запись и плёнка", deadwaxRunout: "Матрица (Runout)",
+        copy: "Копировать", pressingHallmarks: "Приметы издания",
+        discogsDb: "База Discogs", addDiscogsCol: "Добавить в коллекцию Discogs",
+        inDiscogsCol: "В коллекции Discogs", openPressing: "Открыть это издание на Discogs",
+        masterRelease: "Мастер-релиз (все издания)", browseMarket: "Маркетплейс винила",
+        marketSnapshot: "Рыночная оценка",
+        myCrate: "Моя полка", scanLp: "Сканировать", filterPlaceholder: "Поиск по артисту, альбому или номеру",
+        syncUsernameTitle: "Синхронизация по имени", connect: "Войти",
+        emptyShelfTitle: "На вашей полке пока пусто", openScanner: "Открыть сканер",
+        loadDemoLps: "Загрузить 3 классических LP", addRemainingDemo: "Добавить остальные демо-LP",
+        addToDiscogs: "В Discogs", csv: "CSV",
+        settingsTitle: "Настройки", settingsSub: "Тема, язык и стриминг",
+        appearance: "Оформление", themeDay: "День", themeNight: "Ночь", themeAuto: "Авто",
+        themeAutoHint: "Автоматически подстраивается под тему вашего iPhone.",
+        themeDayHint: "Светлая тёплая палитра для дневного света.",
+        themeNightHint: "Тёмная студийная палитра для вечернего прослушивания.",
+        languageTitle: "Язык интерфейса", defaultStreaming: "Стриминг по умолчанию",
+        cloudProfile: "Профиль полки", notSignedIn: "Вход не выполнен",
+        manageInCrate: "Открыть в Полке", signedInAs: "Вы вошли как"
+      },
+      es: {
+        tabScan: "Escanear", tabStory: "Historia", tabCrate: "Estante", tabSettings: "Ajustes",
+        pointVinyl: "Apunta a un vinilo", photo: "Foto", coverArt: "Portada", labelDeadwax: "Etiqueta y Matriz",
+        visionReady: "Vision listo • Centra la funda", testClassic: "Prueba con un clásico", resetPhoto: "Restablecer",
+        tapShutter: "Toca el obturador para descubrir la historia", shelfBtn: "Guardar", onShelf: "Guardado",
+        addToShelf: "Añadir al estante", storyArrow: "Historia →", customPhotoLoaded: "Foto cargada",
+        matchesCatalog: "Coincidencia en Discogs",
+        scanAnother: "Escanear otro", streamVia: "Escuchar en",
+        segStory: "Historia", segWhoPlays: "Créditos", segPressing: "Prensado", segDiscogs: "Discogs",
+        howCameTogether: "Cómo se creó", historicImportance: "Importancia histórica",
+        whyCalled: "Por qué se llama así", genreInfluence: "Influencia en el género",
+        bestPressings: "Mejores prensados para buscar", opensDiscogs: "Abre en Discogs",
+        lpTracklist: "Lista de pistas", spinNext: "Escuchar después",
+        historicValue: "Valor histórico", audiophile: "Audiófilo",
+        recordingCraft: "Grabación y cinta", deadwaxRunout: "Matriz / Runout",
+        copy: "Copiar", pressingHallmarks: "Detalles del prensado",
+        discogsDb: "Base de Discogs", addDiscogsCol: "Añadir a mi colección Discogs",
+        inDiscogsCol: "En tu colección Discogs", openPressing: "Abrir edición en Discogs",
+        masterRelease: "Edición maestra (todas)", browseMarket: "Explorar mercado de vinilos",
+        marketSnapshot: "Valor de mercado",
+        myCrate: "Mi Estante", scanLp: "Escanear LP", filterPlaceholder: "Filtrar por artista, álbum o catálogo",
+        syncUsernameTitle: "Sincronizar con tu usuario", connect: "Conectar",
+        emptyShelfTitle: "Tu estante está vacío", openScanner: "Abrir escáner",
+        loadDemoLps: "Cargar 3 LP clásicos", addRemainingDemo: "Añadir los demás LP de prueba",
+        addToDiscogs: "Añadir a Discogs", csv: "CSV",
+        settingsTitle: "Ajustes", settingsSub: "Apariencia, idioma y streaming",
+        appearance: "Apariencia", themeDay: "Día", themeNight: "Noche", themeAuto: "Auto",
+        themeAutoHint: "Sigue automáticamente la apariencia de tu iPhone.",
+        themeDayHint: "Paleta clara y cálida para uso diurno.",
+        themeNightHint: "Paleta oscura de estudio para escuchar de noche.",
+        languageTitle: "Idioma", defaultStreaming: "Servicio de streaming",
+        cloudProfile: "Perfil en la nube", notSignedIn: "Sin sesión",
+        manageInCrate: "Gestionar en Estante", signedInAs: "Conectado como"
+      },
+      fr: {
+        tabScan: "Scanner", tabStory: "Histoire", tabCrate: "Bac", tabSettings: "Réglages",
+        pointVinyl: "Visez un vinyle", photo: "Photo", coverArt: "Pochette", labelDeadwax: "Macaron & Gravure",
+        visionReady: "Vision prêt • Cadrez la pochette", testClassic: "Tester un classique", resetPhoto: "Réinitialiser",
+        tapShutter: "Appuyez pour révéler l'histoire du disque", shelfBtn: "Sauver", onShelf: "Dans le bac",
+        addToShelf: "Ajouter au bac", storyArrow: "Histoire →", customPhotoLoaded: "Photo chargée",
+        matchesCatalog: "Recherche sur Discogs",
+        scanAnother: "Autre disque", streamVia: "Écouter sur",
+        segStory: "Histoire", segWhoPlays: "Crédits", segPressing: "Pressage", segDiscogs: "Discogs",
+        howCameTogether: "La genèse de l'album", historicImportance: "Importance historique",
+        whyCalled: "Origine du titre", genreInfluence: "Influence sur le genre",
+        bestPressings: "Meilleurs pressages à chercher", opensDiscogs: "Ouvre sur Discogs",
+        lpTracklist: "Titres du LP", spinNext: "À écouter ensuite",
+        historicValue: "Valeur historique", audiophile: "Audiophile",
+        recordingCraft: "Enregistrement & bande", deadwaxRunout: "Matrice / Runout",
+        copy: "Copier", pressingHallmarks: "Signes distinctifs",
+        discogsDb: "Base Discogs", addDiscogsCol: "Ajouter à ma collection Discogs",
+        inDiscogsCol: "Dans votre collection Discogs", openPressing: "Ouvrir ce pressage sur Discogs",
+        masterRelease: "Master Release (toutes éditions)", browseMarket: "Parcourir le marché vinyle",
+        marketSnapshot: "Cote collectionneur",
+        myCrate: "Mon Bac", scanLp: "Scanner LP", filterPlaceholder: "Filtrer par artiste, album ou n°",
+        syncUsernameTitle: "Synchroniser avec votre pseudo", connect: "Connecter",
+        emptyShelfTitle: "Votre bac à vinyles est vide", openScanner: "Ouvrir le scanner",
+        loadDemoLps: "Charger 3 LP classiques", addRemainingDemo: "Ajouter les autres LP démo",
+        addToDiscogs: "Vers Discogs", csv: "CSV",
+        settingsTitle: "Réglages", settingsSub: "Apparence, langue et streaming",
+        appearance: "Apparence", themeDay: "Jour", themeNight: "Nuit", themeAuto: "Auto",
+        themeAutoHint: "Suit automatiquement l'apparence système de votre iPhone.",
+        themeDayHint: "Palette claire et chaleureuse pour le jour.",
+        themeNightHint: "Palette sombre de studio pour la nuit.",
+        languageTitle: "Langue", defaultStreaming: "Streaming par défaut",
+        cloudProfile: "Profil synchronisé", notSignedIn: "Non connecté",
+        manageInCrate: "Gérer dans Mon Bac", signedInAs: "Connecté en tant que"
+      }
+    };
+
+    function t(key) {
+      const dict = I18N[state.language] || I18N.en;
+      return dict[key] || I18N.en[key] || key;
+    }
+
+
     const state = {
       activeTab: "scan", // 'scan' | 'story' | 'crate'
       selectedAlbumId: "kind-of-blue",
       scanMode: "cover", // 'cover' | 'pressing'
       storySection: "story", // 'story' | 'personnel' | 'pressing' | 'discogs'
       streamingService: "apple", // 'apple' | 'spotify' | 'tidal'
+      themeMode: "auto", // 'day' | 'night' | 'auto'
+      language: "en", // 'en' | 'ru' | 'es' | 'fr' 
       pressingVerified: {
         "kind-of-blue": false,
         "rumours": false,
         "dark-side": false
       },
+      username: "",
+      usernameDraft: "",
+      editingUsername: false,
+      syncStatus: "local", // 'local' | 'syncing' | 'synced'
       crateIds: [],
+      selectedCrateIds: [],
       discogsCollectionIds: [],
       crateQuery: "",
       customPhotoUrl: null,
       isScanning: false
     };
 
-    // Load saved crate & streaming preference safely
-    try {
-      const saved = localStorage.getItem("grooveliner_crate_v1");
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) {
-          state.crateIds = parsed.filter(id => Boolean(ALBUMS[id]));
-        }
-      }
-      const savedSvc = localStorage.getItem("why_kneel_service_v1");
-      if (savedSvc && STREAMING_SERVICES[savedSvc]) {
-        state.streamingService = savedSvc;
-      }
-      const savedDiscogsCol = localStorage.getItem("why_kneel_discogs_col_v1");
-      if (savedDiscogsCol) {
-        const parsedCol = JSON.parse(savedDiscogsCol);
-        if (Array.isArray(parsedCol)) {
-          state.discogsCollectionIds = parsedCol.filter(id => Boolean(ALBUMS[id]));
-        }
-      }
-    } catch (e) {
-      // Ignore storage errors in sandbox
+    function sanitizeUsername(raw) {
+      return String(raw || "").trim().toLowerCase().replace(/^@+/, "").replace(/[^a-z0-9._-]/g, "").slice(0, 28);
     }
+
+    function shelfStorageKey(user) {
+      return user ? `why_kneel_user_${user}` : "why_kneel_guest_v1";
+    }
+
+    function loadLocalShelfFor(user) {
+      try {
+        const raw = localStorage.getItem(shelfStorageKey(user));
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.crateIds = Array.isArray(parsed.crateIds) ? parsed.crateIds.filter(id => Boolean(ALBUMS[id])) : [];
+          state.discogsCollectionIds = Array.isArray(parsed.discogsCollectionIds) ? parsed.discogsCollectionIds.filter(id => Boolean(ALBUMS[id])) : [];
+          if (parsed.streamingService && STREAMING_SERVICES[parsed.streamingService]) {
+            state.streamingService = parsed.streamingService;
+          }
+          return true;
+        }
+      } catch (e) {
+        // Ignore storage errors
+      }
+      return false;
+    }
+
+    function saveLocalShelfFor(user) {
+      try {
+        localStorage.setItem(shelfStorageKey(user), JSON.stringify({
+          crateIds: state.crateIds,
+          discogsCollectionIds: state.discogsCollectionIds,
+          streamingService: state.streamingService,
+          updatedAt: Date.now()
+        }));
+        if (user) {
+          localStorage.setItem("why_kneel_active_user_v1", user);
+        } else {
+          localStorage.removeItem("why_kneel_active_user_v1");
+        }
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function canCallCloudApi() {
+      try {
+        return window.location.protocol === "https:" && Boolean(window.location.hostname) && !window.location.hostname.includes("googleusercontent");
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function pullCloudShelf(user, silent) {
+      if (!user || !canCallCloudApi()) {
+        state.syncStatus = "local";
+        return;
+      }
+      state.syncStatus = "syncing";
+      render();
+      try {
+        const res = await fetch(`/.netlify/functions/shelf?user=${encodeURIComponent(user)}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && Array.isArray(data.crateIds)) {
+            state.crateIds = data.crateIds.filter(id => Boolean(ALBUMS[id]));
+            state.discogsCollectionIds = Array.isArray(data.discogsCollectionIds)
+              ? data.discogsCollectionIds.filter(id => Boolean(ALBUMS[id]))
+              : [];
+            if (data.streamingService && STREAMING_SERVICES[data.streamingService]) {
+              state.streamingService = data.streamingService;
+            }
+            saveLocalShelfFor(user);
+            state.syncStatus = "synced";
+            if (!silent) showToast(`Synced @${user}'s shelf from cloud`);
+          } else {
+            // New cloud user: push current local shelf up
+            await pushCloudShelf(user);
+          }
+        } else {
+          state.syncStatus = "local";
+        }
+      } catch (e) {
+        state.syncStatus = "local";
+      }
+      render();
+    }
+
+    async function pushCloudShelf(user) {
+      if (!user || !canCallCloudApi()) return;
+      state.syncStatus = "syncing";
+      try {
+        const res = await fetch(`/.netlify/functions/shelf?user=${encodeURIComponent(user)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            crateIds: state.crateIds,
+            discogsCollectionIds: state.discogsCollectionIds,
+            streamingService: state.streamingService
+          })
+        });
+        state.syncStatus = res.ok ? "synced" : "local";
+      } catch (e) {
+        state.syncStatus = "local";
+      }
+    }
+
+    function connectUsername(rawInput) {
+      const clean = sanitizeUsername(rawInput);
+      if (!clean) {
+        showToast("Enter a username (letters, numbers, _, -)");
+        return;
+      }
+      const prevCrate = [...state.crateIds];
+      const prevDiscogs = [...state.discogsCollectionIds];
+      state.username = clean;
+      state.usernameDraft = clean;
+      state.editingUsername = false;
+      state.selectedCrateIds = [];
+      const hadLocal = loadLocalShelfFor(clean);
+      if (!hadLocal) {
+        // Carry over any records already on guest shelf into this new profile
+        state.crateIds = prevCrate;
+        state.discogsCollectionIds = prevDiscogs;
+        saveLocalShelfFor(clean);
+      }
+      showToast(`Signed in as @${clean}`);
+      render();
+      pullCloudShelf(clean, true);
+    }
+
+    function copyShareableShelfLink() {
+      const payload = {
+        u: state.username || "",
+        c: state.crateIds,
+        d: state.discogsCollectionIds,
+        s: state.streamingService
+      };
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      const base = (window.location.origin && window.location.origin !== "null")
+        ? `${window.location.origin}${window.location.pathname}`
+        : "https://why-kneel.netlify.app/";
+      const shareUrl = `${base}#shelf=${encoded}`;
+      copyText(shareUrl, state.username ? `Copied @${state.username}'s cross-device link` : "Copied cross-device shelf link");
+    }
+
+    function resolveIsDayTheme() {
+      if (state.themeMode === "day") return true;
+      if (state.themeMode === "night") return false;
+      try {
+        return window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function applyTheme() {
+      const isDay = resolveIsDayTheme();
+      document.body.classList.toggle("theme-day", isDay);
+      document.documentElement.style.colorScheme = isDay ? "light" : "dark";
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute("content", isDay ? "#f7f5f0" : "#0c0c0f");
+    }
+
+    function setThemeMode(mode) {
+      if (!["day", "night", "auto"].includes(mode)) return;
+      state.themeMode = mode;
+      try {
+        localStorage.setItem("why_kneel_theme_v1", mode);
+      } catch (e) {}
+      applyTheme();
+      showToast(`${t("appearance")}: ${t("theme" + mode[0].toUpperCase() + mode.slice(1))}`);
+      render();
+    }
+
+    function setLanguage(lang) {
+      if (!LANGUAGES[lang]) return;
+      state.language = lang;
+      try {
+        localStorage.setItem("why_kneel_lang_v1", lang);
+      } catch (e) {}
+      showToast(`${LANGUAGES[lang].flag} ${LANGUAGES[lang].nativeName}`);
+      render();
+    }
+
+    try {
+      const savedTheme = localStorage.getItem("why_kneel_theme_v1");
+      if (savedTheme && ["day", "night", "auto"].includes(savedTheme)) state.themeMode = savedTheme;
+      const savedLang = localStorage.getItem("why_kneel_lang_v1");
+      if (savedLang && LANGUAGES[savedLang]) state.language = savedLang;
+      if (window.matchMedia) {
+        window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => {
+          if (state.themeMode === "auto") applyTheme();
+        });
+      }
+    } catch (e) {}
+
+    // Boot: load from URL hash (#shelf=...) if opened via share link, otherwise load saved profile
+    (function initUserProfile() {
+      let loadedFromHash = false;
+      try {
+        const hash = window.location.hash || "";
+        if (hash.startsWith("#shelf=")) {
+          const decoded = JSON.parse(decodeURIComponent(escape(atob(hash.slice(7)))));
+          if (decoded && typeof decoded === "object") {
+            if (decoded.u) state.username = sanitizeUsername(decoded.u);
+            if (Array.isArray(decoded.c)) state.crateIds = decoded.c.filter(id => Boolean(ALBUMS[id]));
+            if (Array.isArray(decoded.d)) state.discogsCollectionIds = decoded.d.filter(id => Boolean(ALBUMS[id]));
+            if (decoded.s && STREAMING_SERVICES[decoded.s]) state.streamingService = decoded.s;
+            saveLocalShelfFor(state.username);
+            loadedFromHash = true;
+          }
+        }
+      } catch (e) {
+        // Ignore malformed hash
+      }
+      if (!loadedFromHash) {
+        try {
+          const activeUser = sanitizeUsername(localStorage.getItem("why_kneel_active_user_v1") || "");
+          state.username = activeUser;
+          state.usernameDraft = activeUser;
+          if (!loadLocalShelfFor(activeUser)) {
+            // Migrate legacy v1 keys if present
+            const saved = localStorage.getItem("grooveliner_crate_v1");
+            if (saved) {
+              const parsed = JSON.parse(saved);
+              if (Array.isArray(parsed)) state.crateIds = parsed.filter(id => Boolean(ALBUMS[id]));
+            }
+            const savedSvc = localStorage.getItem("why_kneel_service_v1");
+            if (savedSvc && STREAMING_SERVICES[savedSvc]) state.streamingService = savedSvc;
+            const savedDiscogsCol = localStorage.getItem("why_kneel_discogs_col_v1");
+            if (savedDiscogsCol) {
+              const parsedCol = JSON.parse(savedDiscogsCol);
+              if (Array.isArray(parsedCol)) state.discogsCollectionIds = parsedCol.filter(id => Boolean(ALBUMS[id]));
+            }
+          }
+        } catch (e) {
+          // Ignore storage errors
+        }
+      }
+    })();
 
     function getServiceConfig() {
       return STREAMING_SERVICES[state.streamingService] || STREAMING_SERVICES.apple;
@@ -626,20 +1104,15 @@
     function setStreamingService(svcId) {
       if (!STREAMING_SERVICES[svcId] || state.streamingService === svcId) return;
       state.streamingService = svcId;
-      try {
-        localStorage.setItem("why_kneel_service_v1", svcId);
-      } catch (e) {
-        // Ignore storage errors
-      }
+      persistCrate();
       showToast(`Streaming links set to ${STREAMING_SERVICES[svcId].name}`);
       render();
     }
 
     function persistCrate() {
-      try {
-        localStorage.setItem("grooveliner_crate_v1", JSON.stringify(state.crateIds));
-      } catch (e) {
-        // Ignore storage errors
+      saveLocalShelfFor(state.username);
+      if (state.username) {
+        pushCloudShelf(state.username);
       }
     }
 
@@ -743,11 +1216,81 @@
         state.discogsCollectionIds.splice(idx, 1);
         showToast("Removed from Discogs Collection");
       }
-      try {
-        localStorage.setItem("why_kneel_discogs_col_v1", JSON.stringify(state.discogsCollectionIds));
-      } catch (e) {
-        // Ignore storage errors
+      persistCrate();
+      render();
+    }
+
+    function toggleCrateSelect(albumId) {
+      const idx = state.selectedCrateIds.indexOf(albumId);
+      if (idx === -1) state.selectedCrateIds.push(albumId);
+      else state.selectedCrateIds.splice(idx, 1);
+      render();
+    }
+
+    function toggleSelectAllCrate(visibleIds) {
+      const allSelected = visibleIds.length > 0 && visibleIds.every(id => state.selectedCrateIds.includes(id));
+      if (allSelected) {
+        state.selectedCrateIds = state.selectedCrateIds.filter(id => !visibleIds.includes(id));
+      } else {
+        visibleIds.forEach(id => {
+          if (!state.selectedCrateIds.includes(id)) state.selectedCrateIds.push(id);
+        });
       }
+      render();
+    }
+
+    function bulkAddShelfToDiscogs(targetIds) {
+      if (!targetIds || targetIds.length === 0) return;
+      let addedCount = 0;
+      targetIds.forEach(id => {
+        if (ALBUMS[id] && !state.discogsCollectionIds.includes(id)) {
+          state.discogsCollectionIds.unshift(id);
+          addedCount += 1;
+        }
+      });
+      persistCrate();
+      state.selectedCrateIds = [];
+      if (addedCount > 0) {
+        showToast(`Added ${addedCount} ${addedCount === 1 ? "album" : "albums"} to Discogs Collection`);
+      } else {
+        showToast("All selected albums are already in Discogs");
+      }
+      render();
+    }
+
+    function exportDiscogsCsv(targetIds) {
+      const list = (targetIds || []).map(id => ALBUMS[id]).filter(Boolean);
+      if (list.length === 0) return;
+      const esc = (v) => `"${String(v || "").replace(/"/g, '""')}"`;
+      const header = ["Artist", "Title", "Label", "Catalog#", "Format", "Release_id", "Discogs_URL"];
+      const rows = list.map(a => [
+        esc(a.artist),
+        esc(a.title),
+        esc(a.label),
+        esc(a.catalogNo),
+        esc("Vinyl, LP, Album"),
+        esc(a.discogs.releaseId || ""),
+        esc(a.discogs.releaseUrl || "")
+      ].join(","));
+      const csv = [header.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "why-kneel-discogs-import.csv";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`Exported ${list.length} ${list.length === 1 ? "record" : "records"} as Discogs CSV`);
+    }
+
+    function loadDemoShelf() {
+      ALBUM_ORDER.forEach(id => {
+        if (!state.crateIds.includes(id)) state.crateIds.push(id);
+      });
+      persistCrate();
+      showToast("Loaded 3 classic LPs onto your shelf");
       render();
     }
 
@@ -759,10 +1302,11 @@
       const idx = state.crateIds.indexOf(albumId);
       if (idx === -1) {
         state.crateIds.unshift(albumId);
-        showToast(`Saved "${ALBUMS[albumId].title}" to Crate`);
+        showToast(`Added "${ALBUMS[albumId].title}" to your Shelf`);
       } else {
         state.crateIds.splice(idx, 1);
-        showToast(`Removed from Crate`);
+        state.selectedCrateIds = state.selectedCrateIds.filter(id => id !== albumId);
+        showToast("Removed from your Shelf");
       }
       persistCrate();
       render();
@@ -802,11 +1346,11 @@
                 <span class="w-2 h-2 rounded-full bg-amber-400"></span>
                 <span class="text-[11px] font-semibold tracking-wide text-amber-400">why kneel?</span>
               </div>
-              <h1 class="text-lg font-semibold text-white tracking-tight">Point at a Vinyl</h1>
+              <h1 class="text-lg font-semibold text-white tracking-tight">${t("pointVinyl")}</h1>
             </div>
             <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-xs font-medium text-zinc-200 transition">
               <i data-lucide="image-plus" class="w-3.5 h-3.5 text-amber-400"></i>
-              <span>Photo</span>
+              <span>${t("photo")}</span>
               <input id="photo-upload-input" type="file" accept="image/*" capture="environment" class="hidden" />
             </label>
           </div>
@@ -814,10 +1358,10 @@
           <!-- Scan Mode Segmented Pill -->
           <div class="grid grid-cols-2 p-1 rounded-xl bg-zinc-900/90 border border-zinc-800/80 mb-4">
             <button type="button" data-scan-mode="cover" class="scan-mode-btn py-1.5 text-xs font-medium rounded-lg transition ${!isPressingMode ? 'ios-segment-active' : 'text-zinc-400 hover:text-zinc-200'}">
-              Cover Art
+              ${t("coverArt")}
             </button>
             <button type="button" data-scan-mode="pressing" class="scan-mode-btn py-1.5 text-xs font-medium rounded-lg transition ${isPressingMode ? 'ios-segment-active' : 'text-zinc-400 hover:text-zinc-200'}">
-              Label &amp; Deadwax
+              ${t("labelDeadwax")}
             </button>
           </div>
 
@@ -835,9 +1379,9 @@
             </div>
 
             <!-- Live Vision Pill -->
-            <div class="absolute top-4 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/10 text-[11px] font-medium text-zinc-200 flex items-center gap-1.5 whitespace-nowrap">
+            <div class="vf-pill absolute top-4 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/10 text-[11px] font-medium text-zinc-200 flex items-center gap-1.5 whitespace-nowrap">
               <i data-lucide="${isPressingMode ? 'scan-text' : 'sparkles'}" class="w-3.5 h-3.5 text-amber-400"></i>
-              <span>${isPressingMode ? album.pressing.ocrHint : 'Vision Ready • Align Jacket'}</span>
+              <span>${isPressingMode ? album.pressing.ocrHint : t("visionReady")}</span>
             </div>
 
             ${isPressingMode ? `
@@ -851,21 +1395,27 @@
             ` : ''}
 
             <!-- Bottom Viewfinder Caption -->
-            <div class="absolute bottom-3.5 inset-x-4 flex items-center justify-between text-xs">
+            <div class="absolute bottom-3.5 inset-x-4 flex items-center justify-between gap-2 text-xs">
               <div class="min-w-0">
-                <p class="text-white font-semibold truncate">${state.customPhotoUrl ? 'Custom Photo Loaded' : album.title}</p>
-                <p class="text-zinc-300 text-[11px] truncate">${state.customPhotoUrl ? 'Matches against Discogs catalog' : `${album.artist} • ${album.year}`}</p>
+                <p class="vf-overlay-text text-white font-semibold truncate">${state.customPhotoUrl ? t("customPhotoLoaded") : album.title}</p>
+                <p class="vf-overlay-sub text-zinc-300 text-[11px] truncate">${state.customPhotoUrl ? t("matchesCatalog") : `${album.artist} • ${album.year}`}</p>
               </div>
-              <button type="button" id="quick-open-story" class="shrink-0 ml-2 px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md text-[11px] font-medium text-white transition">
-                Skip to Story →
-              </button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" id="scan-add-shelf-btn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold backdrop-blur-md transition ${state.crateIds.includes(album.id) ? 'bg-emerald-500/90 text-zinc-950' : 'bg-amber-400 hover:bg-amber-300 text-zinc-950'}">
+                  <i data-lucide="${state.crateIds.includes(album.id) ? 'check' : 'plus'}" class="w-3 h-3"></i>
+                  <span>${state.crateIds.includes(album.id) ? t("onShelf") : t("shelfBtn")}</span>
+                </button>
+                <button type="button" id="quick-open-story" class="px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md text-[11px] font-medium text-white transition">
+                  ${t("storyArrow")}
+                </button>
+              </div>
             </div>
           </div>
 
           <!-- Sample Vinyl Filmstrip -->
           <div class="mb-3">
             <div class="flex items-center justify-between mb-1.5">
-              <span class="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">Test with a Classic LP</span>
+              <span class="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">${t("testClassic")}</span>
               ${state.customPhotoUrl ? `<button type="button" id="clear-custom-photo" class="text-[11px] text-amber-400 hover:underline">Reset photo</button>` : ''}
             </div>
             <div class="grid grid-cols-3 gap-2">
@@ -892,7 +1442,7 @@
                 <i data-lucide="camera" class="w-5 h-5 text-zinc-950"></i>
               </span>
             </button>
-            <p class="text-center text-[11px] text-zinc-500 mt-1.5">Tap shutter to scan &amp; uncover the vinyl story</p>
+            <p class="text-center text-[11px] text-zinc-500 mt-1.5">${t("tapShutter")}</p>
           </div>
         </div>
       `;
@@ -910,7 +1460,7 @@
         sectionHtml = `
           <div class="space-y-4">
             <div class="p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/80">
-              <p class="text-xs font-semibold uppercase tracking-wider text-amber-400 mb-2">How It Came Together</p>
+              <p class="text-xs font-semibold uppercase tracking-wider text-amber-400 mb-2">${t("howCameTogether")}</p>
               <div class="space-y-3 text-[13.5px] leading-relaxed text-zinc-200">
                 ${album.story.map(p => `<p>${p}</p>`).join('')}
               </div>
@@ -928,28 +1478,37 @@
             <!-- Why It Matters, Title Origin & Genre Influence -->
             <div class="p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 space-y-3.5">
               <div>
-                <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-400 mb-1">Why It's Historically Important</p>
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-400 mb-1">${t("historicImportance")}</p>
                 <p class="text-[13px] leading-relaxed text-zinc-200">${album.historicalImportance}</p>
               </div>
               <div class="pt-3 border-t border-zinc-800/70">
-                <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-400 mb-1">Why It's Called "${album.title}"</p>
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-400 mb-1">${t("whyCalled")}: "${album.title}"</p>
                 <p class="text-[13px] leading-relaxed text-zinc-200">${album.titleOrigin}</p>
               </div>
               <div class="pt-3 border-t border-zinc-800/70">
-                <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-400 mb-1">Influence on the Genre</p>
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-400 mb-1">${t("genreInfluence")}</p>
                 <p class="text-[13px] leading-relaxed text-zinc-200">${album.genreInfluence}</p>
               </div>
             </div>
 
-            <!-- Best Pressings to Hunt -->
+            <!-- Best Pressings to Hunt (Clickable Discogs Links) -->
             <div class="p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/80">
-              <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-400 mb-2.5">Best Pressings to Hunt</p>
+              <div class="flex items-center justify-between mb-2.5">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-400">${t("bestPressings")}</p>
+                <span class="text-[10px] text-zinc-500">${t("opensDiscogs")}</span>
+              </div>
               <div class="space-y-2.5">
                 ${album.bestPressings.map(bp => `
-                  <div class="p-3 rounded-xl bg-black/45 border border-zinc-800/80">
-                    <p class="text-xs font-semibold text-white">${bp.name}</p>
+                  <a href="${bp.discogsUrl || discogsSearchUrl(album.artist + ' ' + album.title + ' ' + bp.name)}" target="_blank" rel="noopener noreferrer" class="group block p-3 rounded-xl bg-black/45 hover:bg-zinc-800/80 border border-zinc-800/80 hover:border-amber-400/50 transition">
+                    <div class="flex items-start justify-between gap-2">
+                      <p class="text-xs font-semibold text-white group-hover:text-amber-300 transition">${bp.name}</p>
+                      <span class="shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-zinc-800 group-hover:bg-amber-400/20 text-[10px] font-medium text-amber-400">
+                        <span>Discogs</span>
+                        <i data-lucide="external-link" class="w-3 h-3"></i>
+                      </span>
+                    </div>
                     <p class="text-[11.5px] text-zinc-400 mt-1 leading-relaxed">${bp.note}</p>
-                  </div>
+                  </a>
                 `).join('')}
               </div>
             </div>
@@ -957,7 +1516,7 @@
             <div class="p-4 rounded-2xl bg-zinc-900/60 border border-zinc-800/70">
               <div class="flex items-center justify-between mb-2.5">
                 <div class="flex items-center gap-1.5">
-                  <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">LP Tracklist</span>
+                  <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">${t("lpTracklist")}</span>
                   <span class="px-1.5 py-0.5 rounded ${svc.badgeClass} text-[10px] font-medium">${svc.name}</span>
                 </div>
                 <span class="text-[11px] text-zinc-500">${album.runtime}</span>
@@ -980,7 +1539,7 @@
 
             <!-- Spin Next (Similar Albums) -->
             <div class="p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/80">
-              <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-400 mb-2.5">Spin Next · Similar Albums</p>
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-400 mb-2.5">${t("spinNext")}</p>
               <div class="space-y-2.5">
                 ${album.similarAlbums.map(sim => `
                   <div class="p-3 rounded-xl bg-black/45 border border-zinc-800/80">
@@ -1051,7 +1610,7 @@
             <div class="grid grid-cols-2 gap-2.5">
               <div class="p-3.5 rounded-2xl bg-zinc-900/80 border border-zinc-800/80">
                 <div class="flex items-baseline justify-between mb-1.5">
-                  <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Historic Value</span>
+                  <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">${t("historicValue")}</span>
                   <span class="text-base font-bold text-amber-400">${album.ratings.historic.score.toFixed(1)}<span class="text-[10px] text-zinc-500 font-normal">/10</span></span>
                 </div>
                 <div class="w-full h-1.5 rounded-full bg-zinc-800 overflow-hidden mb-2">
@@ -1061,7 +1620,7 @@
               </div>
               <div class="p-3.5 rounded-2xl bg-zinc-900/80 border border-zinc-800/80">
                 <div class="flex items-baseline justify-between mb-1.5">
-                  <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Audiophile</span>
+                  <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">${t("audiophile")}</span>
                   <span class="text-base font-bold text-emerald-400">${album.ratings.audiophile.score.toFixed(1)}<span class="text-[10px] text-zinc-500 font-normal">/10</span></span>
                 </div>
                 <div class="w-full h-1.5 rounded-full bg-zinc-800 overflow-hidden mb-2">
@@ -1073,17 +1632,17 @@
 
             <!-- Recording Craft -->
             <div class="p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/80">
-              <p class="text-xs font-semibold uppercase tracking-wider text-amber-400 mb-1.5">Recording &amp; Tape Craft</p>
+              <p class="text-xs font-semibold uppercase tracking-wider text-amber-400 mb-1.5">${t("recordingCraft")}</p>
               <p class="text-[13px] leading-relaxed text-zinc-200">${album.recordingNotes}</p>
             </div>
 
             <!-- Deadwax / Runout Decoder -->
             <div class="p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/80">
               <div class="flex items-center justify-between mb-2">
-                <p class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Deadwax / Matrix Runout</p>
+                <p class="text-xs font-semibold uppercase tracking-wider text-zinc-400">${t("deadwaxRunout")}</p>
                 <button type="button" id="copy-runout-btn" class="inline-flex items-center gap-1 text-[11px] font-medium text-amber-400 hover:text-amber-300">
                   <i data-lucide="copy" class="w-3 h-3"></i>
-                  <span>Copy</span>
+                  <span>${t("copy")}</span>
                 </button>
               </div>
               <div class="p-2.5 rounded-xl bg-black/70 border border-zinc-800 font-mono text-xs text-amber-200 break-all">
@@ -1107,7 +1666,7 @@
 
             <!-- How to Spot an Original -->
             <div class="p-4 rounded-2xl bg-zinc-900/60 border border-zinc-800/70">
-              <p class="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">Pressing Hallmarks</p>
+              <p class="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">${t("pressingHallmarks")}</p>
               <ul class="space-y-2 text-xs text-zinc-300">
                 ${album.pressing.hallmarks.map(h => `
                   <li class="flex items-start gap-2">
@@ -1124,7 +1683,7 @@
           <div class="space-y-3.5">
             <div class="p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/80">
               <div class="flex items-center justify-between mb-1">
-                <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">Discogs Database</span>
+                <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">${t("discogsDb")}</span>
                 <span class="text-[11px] px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300">${album.pressing.versionsCount}</span>
               </div>
               <p class="text-xs text-zinc-400 leading-relaxed mb-3">
@@ -1134,7 +1693,7 @@
               <div class="space-y-2.5">
                 <button type="button" id="discogs-add-collection-btn" class="w-full flex items-center justify-between p-3.5 rounded-xl border transition ${state.discogsCollectionIds.includes(album.id) ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200 hover:bg-emerald-500/20' : 'bg-amber-400 hover:bg-amber-300 border-amber-400 text-zinc-950'}">
                   <div class="text-left min-w-0 pr-2">
-                    <p class="text-xs font-bold">${state.discogsCollectionIds.includes(album.id) ? 'In Your Discogs Collection' : 'Add to My Discogs Collection'}</p>
+                    <p class="text-xs font-bold">${state.discogsCollectionIds.includes(album.id) ? t('inDiscogsCol') : t('addDiscogsCol')}</p>
                     <p class="text-[11px] ${state.discogsCollectionIds.includes(album.id) ? 'text-emerald-300/80' : 'text-zinc-800'} truncate">${state.discogsCollectionIds.includes(album.id) ? 'Logged in app · Tap release below to sync on Discogs' : album.discogs.releaseLabel}</p>
                   </div>
                   <i data-lucide="${state.discogsCollectionIds.includes(album.id) ? 'check-circle-2' : 'plus-circle'}" class="w-4 h-4 shrink-0"></i>
@@ -1142,7 +1701,7 @@
 
                 <a href="${album.discogs.releaseUrl}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3.5 rounded-xl bg-zinc-800/90 hover:bg-zinc-800 border border-zinc-700/80 text-white transition">
                   <div class="min-w-0 pr-2">
-                    <p class="text-xs font-semibold">Open Matched Pressing on Discogs</p>
+                    <p class="text-xs font-semibold">${t("openPressing")}</p>
                     <p class="text-[11px] text-zinc-400 truncate">${album.discogs.releaseLabel}</p>
                   </div>
                   <i data-lucide="external-link" class="w-4 h-4 shrink-0"></i>
@@ -1150,7 +1709,7 @@
 
                 <a href="${album.discogs.masterUrl}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3.5 rounded-xl bg-zinc-800/90 hover:bg-zinc-800 border border-zinc-700/80 text-white transition">
                   <div class="min-w-0 pr-2">
-                    <p class="text-xs font-semibold">Master Release (All Pressings)</p>
+                    <p class="text-xs font-semibold">${t("masterRelease")}</p>
                     <p class="text-[11px] text-zinc-400 truncate">Compare mono, stereo, Japanese &amp; reissue pressings</p>
                   </div>
                   <i data-lucide="arrow-up-right" class="w-4 h-4 text-zinc-400 shrink-0"></i>
@@ -1158,7 +1717,7 @@
 
                 <a href="${album.discogs.marketplaceUrl}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3.5 rounded-xl bg-zinc-900 hover:bg-zinc-800/80 border border-zinc-800 text-white transition">
                   <div class="min-w-0 pr-2">
-                    <p class="text-xs font-semibold">Browse Vinyl Marketplace</p>
+                    <p class="text-xs font-semibold">${t("browseMarket")}</p>
                     <p class="text-[11px] text-zinc-400 truncate">Live copies for sale on Discogs</p>
                   </div>
                   <i data-lucide="shopping-bag" class="w-4 h-4 text-amber-400 shrink-0"></i>
@@ -1167,7 +1726,7 @@
             </div>
 
             <div class="p-4 rounded-2xl bg-zinc-900/60 border border-zinc-800/70">
-              <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">Collector Market Snapshot</p>
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">${t("marketSnapshot")}</p>
               <p class="text-xs text-zinc-200 leading-relaxed">${album.pressing.marketRange}</p>
             </div>
           </div>
@@ -1181,15 +1740,15 @@
             <div class="flex items-center justify-between mb-4">
               <button type="button" id="back-to-scan" class="inline-flex items-center gap-1 text-xs font-medium text-amber-400 hover:text-amber-300">
                 <i data-lucide="chevron-left" class="w-4 h-4"></i>
-                <span>Scan Another</span>
+                <span>${t("scanAnother")}</span>
               </button>
               <div class="flex items-center gap-2">
                 <button type="button" id="copy-cat-btn" class="px-2.5 py-1 rounded-full bg-zinc-800/90 border border-zinc-700/70 text-[11px] font-mono text-zinc-300 hover:text-white transition">
                   ${album.catalogNo}
                 </button>
-                <button type="button" id="save-crate-btn" class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold transition ${inCrate ? 'bg-amber-400 text-zinc-950' : 'bg-zinc-800 text-zinc-200 border border-zinc-700 hover:border-amber-400/50'}">
-                  <i data-lucide="${inCrate ? 'bookmark-check' : 'bookmark-plus'}" class="w-3.5 h-3.5"></i>
-                  <span>${inCrate ? 'In Crate' : 'Save'}</span>
+                <button type="button" id="save-crate-btn" class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold transition ${inCrate ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : 'bg-amber-400 hover:bg-amber-300 text-zinc-950'}">
+                  <i data-lucide="${inCrate ? 'check' : 'plus'}" class="w-3.5 h-3.5"></i>
+                  <span>${inCrate ? t("onShelf") : t("addToShelf")}</span>
                 </button>
               </div>
             </div>
@@ -1231,7 +1790,7 @@
 
             <!-- Streaming Service Switcher -->
             <div class="mt-3.5 flex items-center justify-between gap-2 p-1.5 rounded-xl bg-zinc-950/80 border border-zinc-800/80">
-              <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 pl-2 shrink-0">Stream via</span>
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 pl-2 shrink-0">${t("streamVia")}</span>
               <div class="grid grid-cols-3 gap-1 flex-1">
                 ${SERVICE_ORDER.map(id => {
                   const cfg = STREAMING_SERVICES[id];
@@ -1251,10 +1810,10 @@
           <div class="sticky top-0 z-20 px-5 py-3 bg-[#0c0c0f]/95 backdrop-blur-md">
             <div class="grid grid-cols-4 p-1 rounded-xl bg-zinc-900 border border-zinc-800/80 text-[11px] font-medium">
               ${[
-                { id: "story", label: "Story" },
-                { id: "personnel", label: "Who Plays" },
-                { id: "pressing", label: "Pressing" },
-                { id: "discogs", label: "Discogs" }
+                { id: "story", label: t("segStory") },
+                { id: "personnel", label: t("segWhoPlays") },
+                { id: "pressing", label: t("segPressing") },
+                { id: "discogs", label: t("segDiscogs") }
               ].map(seg => `
                 <button type="button" data-story-section="${seg.id}" class="story-seg-btn py-1.5 rounded-lg transition ${state.storySection === seg.id ? 'ios-segment-active' : 'text-zinc-400 hover:text-zinc-200'}">
                   ${seg.label}
@@ -1286,27 +1845,91 @@
           );
         });
 
+      const visibleIds = savedAlbums.map(a => a.id);
+      const selectedVisible = visibleIds.filter(id => state.selectedCrateIds.includes(id));
+      const allSelected = visibleIds.length > 0 && selectedVisible.length === visibleIds.length;
+      const bulkTargetIds = selectedVisible.length > 0 ? selectedVisible : visibleIds;
+      const unsyncedCount = bulkTargetIds.filter(id => !state.discogsCollectionIds.includes(id)).length;
+
       return `
         <div class="px-5 pt-2 pb-8 min-h-full flex flex-col">
           <div class="flex items-center justify-between mb-4">
             <div>
-              <h1 class="text-xl font-bold text-white tracking-tight">My Crate</h1>
-              <p class="text-xs text-zinc-400">${state.crateIds.length} ${state.crateIds.length === 1 ? 'record' : 'records'} saved locally</p>
+              <h1 class="text-xl font-bold text-white tracking-tight">${t("myCrate")}</h1>
+              <p class="text-xs text-zinc-400">${state.crateIds.length} ${state.crateIds.length === 1 ? 'record' : 'records'} on shelf · ${state.crateIds.filter(id => state.discogsCollectionIds.includes(id)).length} in Discogs</p>
             </div>
             <button type="button" id="crate-go-scan" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-400 text-zinc-950 text-xs font-semibold hover:bg-amber-300 transition">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-              <span>Scan LP</span>
+              <span>${t("scanLp")}</span>
             </button>
           </div>
 
+          <!-- Username & Cross-Device Cloud Sync Card -->
+          <div class="mb-3.5 p-3.5 rounded-2xl bg-zinc-900/90 border border-zinc-800/90">
+            ${!state.username || state.editingUsername ? `
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-1.5">
+                  <i data-lucide="user-circle-2" class="w-4 h-4 text-amber-400"></i>
+                  <span class="text-xs font-semibold text-white">${t("syncUsernameTitle")}</span>
+                </div>
+                ${state.username ? `<button type="button" id="cancel-user-edit" class="text-[11px] text-zinc-400 hover:text-white">Cancel</button>` : ''}
+              </div>
+              <form id="username-form" class="flex items-center gap-2">
+                <div class="relative flex-1">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-amber-400">@</span>
+                  <input
+                    id="username-input"
+                    type="text"
+                    value="${(state.usernameDraft || state.username).replace(/"/g, '&quot;')}"
+                    placeholder="yourname"
+                    autocomplete="username"
+                    class="w-full pl-7 pr-3 py-2 rounded-xl bg-black/60 border border-zinc-700 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400"
+                  />
+                </div>
+                <button type="submit" class="shrink-0 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-bold transition">
+                  ${t("connect")}
+                </button>
+              </form>
+              <p class="text-[10.5px] text-zinc-400 mt-1.5 leading-snug">Use the same @username on any phone or computer to access your shelf.</p>
+            ` : `
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-8 h-8 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 flex items-center justify-center font-bold text-xs shrink-0">
+                    ${state.username[0].toUpperCase()}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-xs font-bold text-white truncate">@${state.username}</span>
+                      <span class="px-1.5 py-0.5 rounded text-[9.5px] font-semibold ${state.syncStatus === 'synced' ? 'bg-emerald-500/15 text-emerald-300' : state.syncStatus === 'syncing' ? 'bg-amber-500/15 text-amber-300' : 'bg-zinc-800 text-zinc-400'}">
+                        ${state.syncStatus === 'synced' ? 'Cloud Synced' : state.syncStatus === 'syncing' ? 'Syncing…' : 'Local Profile'}
+                      </span>
+                    </div>
+                    <p class="text-[10.5px] text-zinc-400 truncate">Same @username loads this shelf on any device</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" id="copy-shelf-link-btn" title="Copy cross-device link" class="p-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-amber-400 transition">
+                    <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" id="refresh-cloud-shelf-btn" title="Sync now" class="p-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" id="switch-user-btn" class="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[10.5px] font-medium text-zinc-300 transition">
+                    Switch
+                  </button>
+                </div>
+              </div>
+            `}
+          </div>
+
           <!-- Search Input -->
-          <div class="relative mb-4">
+          <div class="relative mb-3">
             <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
             <input
               id="crate-search-input"
               type="text"
               value="${state.crateQuery.replace(/"/g, '&quot;')}"
-              placeholder="Filter by artist, album, or catalog #"
+              placeholder="${t("filterPlaceholder")}"
               class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400/70"
             />
           </div>
@@ -1316,41 +1939,176 @@
               <div class="w-14 h-14 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center mb-3">
                 <i data-lucide="disc-3" class="w-7 h-7 text-amber-400"></i>
               </div>
-              <h2 class="text-sm font-semibold text-white">Your vinyl crate is empty</h2>
-              <p class="text-xs text-zinc-400 mt-1 max-w-[230px] leading-relaxed">
-                Scan a record from the Camera tab and tap Save to build your offline collection.
+              <h2 class="text-sm font-semibold text-white">${t("emptyShelfTitle")}</h2>
+              <p class="text-xs text-zinc-400 mt-1 max-w-[240px] leading-relaxed">
+                Scan records and tap Save to build your shelf—then bulk-add them straight to your Discogs Collection.
               </p>
-              <button type="button" id="empty-scan-btn" class="mt-4 px-4 py-2 rounded-full bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-semibold transition">
-                Open Camera Scanner
-              </button>
+              <div class="flex flex-col gap-2 w-full max-w-[220px] mt-4">
+                <button type="button" id="empty-scan-btn" class="w-full px-4 py-2 rounded-full bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-semibold transition">
+                  ${t("openScanner")}
+                </button>
+                <button type="button" id="load-demo-shelf-btn" class="w-full px-4 py-2 rounded-full bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 text-xs font-medium transition">
+                  ${t("loadDemoLps")}
+                </button>
+              </div>
             </div>
           ` : savedAlbums.length === 0 ? `
             <div class="text-center py-12">
-              <p class="text-xs text-zinc-400">No records in your crate match "${state.crateQuery}".</p>
+              <p class="text-xs text-zinc-400">No records on your shelf match "${state.crateQuery}".</p>
             </div>
           ` : `
+            <!-- Bulk Add Shelf to Discogs Bar -->
+            <div class="mb-3.5 p-3.5 rounded-2xl bg-zinc-900/90 border border-zinc-800 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <button type="button" id="crate-select-all-btn" class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-300 hover:text-white transition">
+                  <i data-lucide="${allSelected ? 'check-square' : 'square'}" class="w-4 h-4 ${allSelected ? 'text-amber-400' : 'text-zinc-500'}"></i>
+                  <span>${allSelected ? 'Clear Selection' : `Select All (${visibleIds.length})`}</span>
+                </button>
+                <span class="text-[11px] text-zinc-400">${selectedVisible.length > 0 ? `${selectedVisible.length} selected` : `${unsyncedCount} not yet in Discogs`}</span>
+              </div>
+              <div class="grid grid-cols-5 gap-2">
+                <button type="button" id="bulk-add-discogs-btn" class="col-span-3 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-bold transition">
+                  <i data-lucide="layers" class="w-3.5 h-3.5 shrink-0"></i>
+                  <span class="truncate">${selectedVisible.length > 0 ? `Add ${selectedVisible.length} to Discogs` : `Add All (${visibleIds.length}) to Discogs`}</span>
+                </button>
+                <button type="button" id="export-discogs-csv-btn" class="col-span-2 flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-100 text-xs font-medium transition">
+                  <i data-lucide="download" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+                  <span class="truncate">CSV</span>
+                </button>
+              </div>
+            </div>
+
             <div class="space-y-3">
-              ${savedAlbums.map(album => `
-                <div class="p-3 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 flex items-center gap-3">
+              ${savedAlbums.map(album => {
+                const isSelected = state.selectedCrateIds.includes(album.id);
+                const inDiscogs = state.discogsCollectionIds.includes(album.id);
+                return `
+                <div class="p-3 rounded-2xl border transition flex items-center gap-2.5 ${isSelected ? 'bg-zinc-800/90 border-amber-400/60' : 'bg-zinc-900/80 border-zinc-800/80'}">
+                  <button type="button" data-toggle-select="${album.id}" aria-label="Select ${album.title}" class="select-crate-btn p-1 text-zinc-400 hover:text-amber-400 shrink-0">
+                    <i data-lucide="${isSelected ? 'check-square' : 'square'}" class="w-4 h-4 ${isSelected ? 'text-amber-400' : 'text-zinc-500'}"></i>
+                  </button>
                   <button type="button" data-open-crate-album="${album.id}" class="open-crate-btn flex items-center gap-3 flex-1 min-w-0 text-left">
-                    <img src="${album.cover}" alt="${album.title}" class="w-14 h-14 rounded-xl object-cover shrink-0 border border-white/10" />
+                    <img src="${album.cover}" alt="${album.title}" class="w-13 h-13 w-[52px] h-[52px] rounded-xl object-cover shrink-0 border border-white/10" />
                     <div class="min-w-0 flex-1">
                       <p class="text-sm font-semibold text-white truncate">${album.title}</p>
                       <p class="text-xs text-amber-400 truncate">${album.artist}</p>
-                      <div class="flex items-center gap-2 mt-1 text-[10px] text-zinc-400">
-                        <span class="font-mono">${album.catalogNo}</span>
-                        <span>•</span>
-                        <span>${state.pressingVerified[album.id] ? 'Pressing Verified' : album.year}</span>
+                      <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+                        <span class="font-mono text-[10px] text-zinc-400">${album.catalogNo}</span>
+                        <span class="px-1.5 py-0.5 rounded text-[9.5px] font-semibold ${inDiscogs ? 'bg-emerald-500/15 text-emerald-300' : 'bg-zinc-800 text-zinc-400'}">
+                          ${inDiscogs ? 'In Discogs ✓' : 'Not synced'}
+                        </span>
                       </div>
                     </div>
                   </button>
-                  <button type="button" data-remove-crate="${album.id}" aria-label="Remove from crate" class="remove-crate-btn p-2 rounded-xl text-zinc-500 hover:text-red-400 hover:bg-zinc-800 transition">
+                  <button type="button" data-remove-crate="${album.id}" aria-label="Remove from crate" class="remove-crate-btn p-2 rounded-xl text-zinc-500 hover:text-red-400 hover:bg-zinc-800 transition shrink-0">
                     <i data-lucide="trash-2" class="w-4 h-4"></i>
                   </button>
                 </div>
-              `).join('')}
+              `;
+              }).join('')}
             </div>
+            ${ALBUM_ORDER.some(id => !state.crateIds.includes(id)) ? `
+              <button type="button" id="load-demo-shelf-btn" class="mt-4 w-full py-2.5 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-dashed border-zinc-700 text-xs font-medium text-amber-400 transition flex items-center justify-center gap-1.5">
+                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                <span>${t("addRemainingDemo")}</span>
+              </button>
+            ` : ''}
           `}
+        </div>
+      `;
+    }
+
+    function renderSettingsView() {
+      const themeHint = state.themeMode === "auto"
+        ? t("themeAutoHint")
+        : state.themeMode === "day"
+          ? t("themeDayHint")
+          : t("themeNightHint");
+
+      return `
+        <div class="px-5 pt-2 pb-8 min-h-full flex flex-col space-y-4">
+          <div>
+            <h1 class="text-xl font-bold text-white tracking-tight">${t("settingsTitle")}</h1>
+            <p class="text-xs text-zinc-400">${t("settingsSub")}</p>
+          </div>
+
+          <!-- Appearance: Day / Night / Auto -->
+          <div class="p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/80">
+            <div class="flex items-center gap-2 mb-3">
+              <i data-lucide="sun-moon" class="w-4 h-4 text-amber-400"></i>
+              <span class="text-xs font-semibold uppercase tracking-wider text-zinc-300">${t("appearance")}</span>
+            </div>
+            <div class="grid grid-cols-3 p-1 rounded-xl bg-zinc-950/80 border border-zinc-800/80 gap-1">
+              ${[
+                { id: "day", label: t("themeDay"), icon: "sun" },
+                { id: "night", label: t("themeNight"), icon: "moon" },
+                { id: "auto", label: t("themeAuto"), icon: "smartphone" }
+              ].map(opt => {
+                const active = state.themeMode === opt.id;
+                return `
+                  <button type="button" data-theme-mode="${opt.id}" class="theme-mode-btn flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-medium transition ${active ? 'ios-segment-active' : 'text-zinc-400 hover:text-zinc-200'}">
+                    <i data-lucide="${opt.icon}" class="w-3.5 h-3.5 ${active ? 'text-amber-400' : ''}"></i>
+                    <span>${opt.label}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <p class="text-[11px] text-zinc-400 mt-2.5 leading-snug">${themeHint}</p>
+          </div>
+
+          <!-- Language Switcher -->
+          <div class="p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/80">
+            <div class="flex items-center gap-2 mb-3">
+              <i data-lucide="globe" class="w-4 h-4 text-amber-400"></i>
+              <span class="text-xs font-semibold uppercase tracking-wider text-zinc-300">${t("languageTitle")}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              ${LANG_ORDER.map(code => {
+                const lang = LANGUAGES[code];
+                const active = state.language === code;
+                return `
+                  <button type="button" data-lang-code="${code}" class="lang-pick-btn flex items-center justify-between px-3 py-2.5 rounded-xl border text-xs font-medium transition ${active ? 'bg-amber-400/15 border-amber-400/70 text-white' : 'bg-zinc-950/70 border-zinc-800 text-zinc-300 hover:border-zinc-700'}">
+                    <span class="flex items-center gap-2">
+                      <span>${lang.flag}</span>
+                      <span>${lang.nativeName}</span>
+                    </span>
+                    ${active ? '<i data-lucide="check" class="w-3.5 h-3.5 text-amber-400"></i>' : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Default Streaming App -->
+          <div class="p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/80">
+            <div class="flex items-center gap-2 mb-3">
+              <i data-lucide="music" class="w-4 h-4 text-amber-400"></i>
+              <span class="text-xs font-semibold uppercase tracking-wider text-zinc-300">${t("defaultStreaming")}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-zinc-950/80 border border-zinc-800/80">
+              ${SERVICE_ORDER.map(id => {
+                const cfg = STREAMING_SERVICES[id];
+                const active = state.streamingService === id;
+                return `
+                  <button type="button" data-stream-service="${id}" class="stream-svc-btn flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-medium transition ${active ? 'ios-segment-active' : 'text-zinc-400 hover:text-zinc-200'}">
+                    <span class="w-1.5 h-1.5 rounded-full ${cfg.dotClass} ${active ? 'opacity-100' : 'opacity-45'}"></span>
+                    <span>${id === 'apple' ? 'Apple' : cfg.name}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Cloud Shelf Profile Shortcut -->
+          <div class="p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-xs font-semibold uppercase tracking-wider text-zinc-400">${t("cloudProfile")}</p>
+              <p class="text-sm font-semibold text-white truncate mt-0.5">${state.username ? `${t("signedInAs")} @${state.username}` : t("notSignedIn")}</p>
+            </div>
+            <button type="button" id="settings-go-crate" class="shrink-0 px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-amber-400 transition">
+              ${t("manageInCrate")}
+            </button>
+          </div>
         </div>
       `;
     }
@@ -1401,6 +2159,12 @@
       const shutter = document.getElementById("shutter-btn");
       if (shutter) {
         shutter.addEventListener("click", () => triggerScan());
+      }
+
+      // Quick add to shelf from camera viewfinder
+      const scanAddShelf = document.getElementById("scan-add-shelf-btn");
+      if (scanAddShelf) {
+        scanAddShelf.addEventListener("click", () => toggleCrate(state.selectedAlbumId));
       }
 
       // Skip to story
@@ -1464,6 +2228,51 @@
         });
       }
 
+      // Username & Cloud Sync controls
+      const userForm = document.getElementById("username-form");
+      if (userForm) {
+        userForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const inp = document.getElementById("username-input");
+          connectUsername(inp ? inp.value : "");
+        });
+      }
+      const userInp = document.getElementById("username-input");
+      if (userInp) {
+        userInp.addEventListener("input", (e) => {
+          state.usernameDraft = e.target.value;
+        });
+      }
+      const cancelEdit = document.getElementById("cancel-user-edit");
+      if (cancelEdit) {
+        cancelEdit.addEventListener("click", () => {
+          state.editingUsername = false;
+          render();
+        });
+      }
+      const switchUserBtn = document.getElementById("switch-user-btn");
+      if (switchUserBtn) {
+        switchUserBtn.addEventListener("click", () => {
+          state.editingUsername = true;
+          state.usernameDraft = state.username;
+          render();
+        });
+      }
+      const copyShelfBtn = document.getElementById("copy-shelf-link-btn");
+      if (copyShelfBtn) {
+        copyShelfBtn.addEventListener("click", () => copyShareableShelfLink());
+      }
+      const refreshCloudBtn = document.getElementById("refresh-cloud-shelf-btn");
+      if (refreshCloudBtn) {
+        refreshCloudBtn.addEventListener("click", () => {
+          if (canCallCloudApi()) {
+            pullCloudShelf(state.username, false);
+          } else {
+            showToast("Cloud sync activates automatically when deployed on Netlify");
+          }
+        });
+      }
+
       // Crate controls
       const crateGoScan = document.getElementById("crate-go-scan");
       if (crateGoScan) {
@@ -1480,6 +2289,59 @@
           render();
         });
       }
+
+      const loadDemoShelfBtn = document.getElementById("load-demo-shelf-btn");
+      if (loadDemoShelfBtn) {
+        loadDemoShelfBtn.addEventListener("click", () => loadDemoShelf());
+      }
+
+      const selectAllBtn = document.getElementById("crate-select-all-btn");
+      if (selectAllBtn) {
+        selectAllBtn.addEventListener("click", () => {
+          const q = state.crateQuery.trim().toLowerCase();
+          const visibleIds = state.crateIds.filter(id => {
+            const a = ALBUMS[id];
+            if (!a) return false;
+            if (!q) return true;
+            return a.title.toLowerCase().includes(q) || a.artist.toLowerCase().includes(q) || a.label.toLowerCase().includes(q) || a.catalogNo.toLowerCase().includes(q);
+          });
+          toggleSelectAllCrate(visibleIds);
+        });
+      }
+
+      const bulkAddBtn = document.getElementById("bulk-add-discogs-btn");
+      if (bulkAddBtn) {
+        bulkAddBtn.addEventListener("click", () => {
+          const q = state.crateQuery.trim().toLowerCase();
+          const visibleIds = state.crateIds.filter(id => {
+            const a = ALBUMS[id];
+            if (!a) return false;
+            if (!q) return true;
+            return a.title.toLowerCase().includes(q) || a.artist.toLowerCase().includes(q) || a.label.toLowerCase().includes(q) || a.catalogNo.toLowerCase().includes(q);
+          });
+          const selectedVisible = visibleIds.filter(id => state.selectedCrateIds.includes(id));
+          bulkAddShelfToDiscogs(selectedVisible.length > 0 ? selectedVisible : visibleIds);
+        });
+      }
+
+      const exportCsvBtn = document.getElementById("export-discogs-csv-btn");
+      if (exportCsvBtn) {
+        exportCsvBtn.addEventListener("click", () => {
+          const q = state.crateQuery.trim().toLowerCase();
+          const visibleIds = state.crateIds.filter(id => {
+            const a = ALBUMS[id];
+            if (!a) return false;
+            if (!q) return true;
+            return a.title.toLowerCase().includes(q) || a.artist.toLowerCase().includes(q) || a.label.toLowerCase().includes(q) || a.catalogNo.toLowerCase().includes(q);
+          });
+          const selectedVisible = visibleIds.filter(id => state.selectedCrateIds.includes(id));
+          exportDiscogsCsv(selectedVisible.length > 0 ? selectedVisible : visibleIds);
+        });
+      }
+
+      document.querySelectorAll(".select-crate-btn").forEach(btn => {
+        btn.addEventListener("click", () => toggleCrateSelect(btn.dataset.toggleSelect));
+      });
 
       const searchInput = document.getElementById("crate-search-input");
       if (searchInput) {
@@ -1509,9 +2371,26 @@
           toggleCrate(btn.dataset.removeCrate);
         });
       });
+
+      document.querySelectorAll(".theme-mode-btn").forEach(btn => {
+        btn.addEventListener("click", () => setThemeMode(btn.dataset.themeMode));
+      });
+
+      document.querySelectorAll(".lang-pick-btn").forEach(btn => {
+        btn.addEventListener("click", () => setLanguage(btn.dataset.langCode));
+      });
+
+      const settingsGoCrate = document.getElementById("settings-go-crate");
+      if (settingsGoCrate) {
+        settingsGoCrate.addEventListener("click", () => {
+          state.activeTab = "crate";
+          render();
+        });
+      }
     }
 
     function render() {
+      applyTheme();
       const viewport = document.getElementById("app-viewport");
       if (!viewport) return;
 
@@ -1519,9 +2398,15 @@
         viewport.innerHTML = renderScanView();
       } else if (state.activeTab === "story") {
         viewport.innerHTML = renderStoryView();
-      } else {
+      } else if (state.activeTab === "crate") {
         viewport.innerHTML = renderCrateView();
+      } else {
+        viewport.innerHTML = renderSettingsView();
       }
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        el.textContent = t(el.dataset.i18n);
+      });
 
       updateTabBar();
       bindEvents();
@@ -1551,6 +2436,9 @@
     }
     updateClock();
     render();
+    if (state.username && canCallCloudApi()) {
+      pullCloudShelf(state.username, true);
+    }
   </script>
 </body>
 </html>

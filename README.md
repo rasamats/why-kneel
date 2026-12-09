@@ -1,11 +1,9 @@
 # why kneel?
 
-iOS-style vinyl story, pressing, and Discogs companion app.
+iOS-style vinyl story, pressing, Discogs, and cross-device cloud shelf app.
 
-## Auto-Deploy to Your iPhone (GitHub + Netlify)
-1. Upload the files inside this folder (`index.html`, `netlify.toml`, `README.md`) to a new GitHub repository named `why-kneel`.
-2. In Netlify, choose **Add new site -> Import an existing project -> GitHub** and select `why-kneel`.
-3. Leave the build command blank (Netlify reads `netlify.toml` automatically) and click **Deploy site**.
-4. Open the live URL in **Safari** on your iPhone and tap **Share -> Add to Home Screen**.
-
-`netlify.toml` sets `no-cache` headers on `index.html` so every future commit to GitHub appears immediately when you reopen the app on your iPhone.
+## Deploy with Cross-Device Username Sync (GitHub + Netlify)
+1. Upload all files in this folder (`index.html`, `package.json`, `netlify.toml`, `README.md`, and `netlify/functions/shelf.mjs`) to your `why-kneel` GitHub repository.
+2. Connect the repo in Netlify (**Add new site -> Import an existing project -> GitHub**).
+3. Netlify automatically installs `@netlify/blobs` and deploys `/.netlify/functions/shelf` — zero database setup or API keys required.
+4. Open the live URL on any iPhone, iPad, or laptop, enter your `@username` in **My Crate**, and your shelf syncs automatically across every device.
