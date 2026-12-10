@@ -23,6 +23,7 @@ export default async (req) => {
       crateIds: Array.isArray(body.crateIds) ? body.crateIds : [],
       discogsCollectionIds: Array.isArray(body.discogsCollectionIds) ? body.discogsCollectionIds : [],
       streamingService: body.streamingService || "apple",
+      importedAlbums: body.importedAlbums && typeof body.importedAlbums === "object" ? body.importedAlbums : {},
       updatedAt: Date.now()
     };
     await store.setJSON(user, payload);
