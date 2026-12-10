@@ -5,10 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="why kneel?" />
+  <meta name="apple-mobile-web-app-title" content="Runout" />
   <meta name="theme-color" content="#0c0c0f" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230c0c0f'/%3E%3Ccircle cx='90' cy='90' r='66' fill='%2318181b' stroke='%2327272a' stroke-width='3'/%3E%3Ccircle cx='90' cy='90' r='50' fill='none' stroke='%2327272a' stroke-width='2'/%3E%3Ccircle cx='90' cy='90' r='36' fill='none' stroke='%2327272a' stroke-width='2'/%3E%3Ccircle cx='90' cy='90' r='22' fill='%23e5a93c'/%3E%3Ccircle cx='90' cy='90' r='5' fill='%230c0c0f'/%3E%3C/svg%3E" />
-  <title>why kneel? — iOS Vinyl Story &amp; Pressing Scanner</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>Runout — Vinyl Story &amp; Pressing Scanner</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
@@ -799,8 +801,26 @@
       crateIds: [],
       selectedCrateIds: [],
       discogsCollectionIds: [],
+      discogsInstanceMap: {},
+      discogsToken: "",
+      discogsOAuthToken: "",
+      discogsOAuthSecret: "",
+      discogsUsername: "",
+      discogsTokenDraft: "",
+      showPatFallback: false,
+      discogsPublicUserDraft: "",
+      discogsBusy: false,
+      discogsBusyText: "",
+      discogsImportBusy: false,
+      showDiscogsConnect: false,
+      importedAlbums: {},
       crateQuery: "",
       customPhotoUrl: null,
+      customPhotoBase64: null,
+      showManualLookup: false,
+      manualLookupQuery: "",
+      manualLookupBusy: false,
+      manualLookupResults: [],
       isScanning: false
     };
 
@@ -812,11 +832,90 @@
       return user ? `why_kneel_user_${user}` : "why_kneel_guest_v1";
     }
 
+    function registerImportedAlbums(mapObj) {
+      if (!mapObj || typeof mapObj !== "object") return;
+      Object.keys(mapObj).forEach(id => {
+        const item = mapObj[id];
+        if (item && item.id && item.title) {
+          state.importedAlbums[id] = item;
+          if (!ALBUMS[id]) ALBUMS[id] = item;
+        }
+      });
+    }
+
+    function loadDiscogsAuthLocal() {
+      try {
+        state.discogsToken = localStorage.getItem("why_kneel_discogs_token_v1") || "";
+        state.discogsOAuthToken = localStorage.getItem("why_kneel_discogs_oauth_token_v1") || "";
+        state.discogsOAuthSecret = localStorage.getItem("why_kneel_discogs_oauth_secret_v1") || "";
+        state.discogsUsername = localStorage.getItem("why_kneel_discogs_user_v1") || "";
+        const rawMap = localStorage.getItem("why_kneel_discogs_instances_v1");
+        if (rawMap) {
+          const parsedMap = JSON.parse(rawMap);
+          if (parsedMap && typeof parsedMap === "object") state.discogsInstanceMap = parsedMap;
+        }
+        const rawImp = localStorage.getItem("why_kneel_imported_albums_v1");
+        if (rawImp) {
+          registerImportedAlbums(JSON.parse(rawImp));
+        }
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function saveDiscogsAuthLocal() {
+      try {
+        if (state.discogsToken) localStorage.setItem("why_kneel_discogs_token_v1", state.discogsToken);
+        else localStorage.removeItem("why_kneel_discogs_token_v1");
+        if (state.discogsOAuthToken) localStorage.setItem("why_kneel_discogs_oauth_token_v1", state.discogsOAuthToken);
+        else localStorage.removeItem("why_kneel_discogs_oauth_token_v1");
+        if (state.discogsOAuthSecret) localStorage.setItem("why_kneel_discogs_oauth_secret_v1", state.discogsOAuthSecret);
+        else localStorage.removeItem("why_kneel_discogs_oauth_secret_v1");
+        if (state.discogsUsername) localStorage.setItem("why_kneel_discogs_user_v1", state.discogsUsername);
+        else localStorage.removeItem("why_kneel_discogs_user_v1");
+        localStorage.setItem("why_kneel_discogs_instances_v1", JSON.stringify(state.discogsInstanceMap || {}));
+        localStorage.setItem("why_kneel_imported_albums_v1", JSON.stringify(state.importedAlbums || {}));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function handleDiscogsOAuthHash() {
+      try {
+        const hash = window.location.hash || "";
+        if (hash.startsWith("#discogs_oauth=")) {
+          const b64 = hash.slice("#discogs_oauth=".length).replace(/-/g, "+").replace(/_/g, "/");
+          const pad = b64.length % 4 ? "=".repeat(4 - (b64.length % 4)) : "";
+          const decoded = JSON.parse(atob(b64 + pad));
+          if (decoded && decoded.accessToken && decoded.accessSecret && decoded.username) {
+            state.discogsOAuthToken = decoded.accessToken;
+            state.discogsOAuthSecret = decoded.accessSecret;
+            state.discogsUsername = decoded.username;
+            state.discogsToken = "";
+            state.showDiscogsConnect = false;
+            saveDiscogsAuthLocal();
+            state.activeTab = "crate";
+            setTimeout(() => showToast(`Signed in to Discogs as @${decoded.username}`), 250);
+          }
+          window.history.replaceState(null, "", window.location.pathname + window.location.search);
+        } else if (hash.startsWith("#discogs_oauth_error=")) {
+          const msg = decodeURIComponent(hash.slice("#discogs_oauth_error=".length));
+          setTimeout(() => showToast(msg || "Discogs sign-in was cancelled"), 250);
+          window.history.replaceState(null, "", window.location.pathname + window.location.search);
+        }
+      } catch (e) {
+        // Ignore malformed hash
+      }
+    }
+
     function loadLocalShelfFor(user) {
       try {
+        loadDiscogsAuthLocal();
+    handleDiscogsOAuthHash();
         const raw = localStorage.getItem(shelfStorageKey(user));
         if (raw) {
           const parsed = JSON.parse(raw);
+          if (parsed.importedAlbums) registerImportedAlbums(parsed.importedAlbums);
           state.crateIds = Array.isArray(parsed.crateIds) ? parsed.crateIds.filter(id => Boolean(ALBUMS[id])) : [];
           state.discogsCollectionIds = Array.isArray(parsed.discogsCollectionIds) ? parsed.discogsCollectionIds.filter(id => Boolean(ALBUMS[id])) : [];
           if (parsed.streamingService && STREAMING_SERVICES[parsed.streamingService]) {
@@ -836,8 +935,10 @@
           crateIds: state.crateIds,
           discogsCollectionIds: state.discogsCollectionIds,
           streamingService: state.streamingService,
+          importedAlbums: state.importedAlbums,
           updatedAt: Date.now()
         }));
+        saveDiscogsAuthLocal();
         if (user) {
           localStorage.setItem("why_kneel_active_user_v1", user);
         } else {
@@ -868,6 +969,7 @@
         if (res.ok) {
           const data = await res.json();
           if (data && Array.isArray(data.crateIds)) {
+            if (data.importedAlbums) registerImportedAlbums(data.importedAlbums);
             state.crateIds = data.crateIds.filter(id => Boolean(ALBUMS[id]));
             state.discogsCollectionIds = Array.isArray(data.discogsCollectionIds)
               ? data.discogsCollectionIds.filter(id => Boolean(ALBUMS[id]))
@@ -901,7 +1003,8 @@
           body: JSON.stringify({
             crateIds: state.crateIds,
             discogsCollectionIds: state.discogsCollectionIds,
-            streamingService: state.streamingService
+            streamingService: state.streamingService,
+            importedAlbums: state.importedAlbums
           })
         });
         state.syncStatus = res.ok ? "synced" : "local";
@@ -1035,7 +1138,8 @@
             }
             const savedSvc = localStorage.getItem("why_kneel_service_v1");
             if (savedSvc && STREAMING_SERVICES[savedSvc]) state.streamingService = savedSvc;
-            const savedDiscogsCol = localStorage.getItem("why_kneel_discogs_col_v1");
+            loadDiscogsAuthLocal();
+    const savedDiscogsCol = localStorage.getItem("why_kneel_discogs_col_v1");
             if (savedDiscogsCol) {
               const parsedCol = JSON.parse(savedDiscogsCol);
               if (Array.isArray(parsedCol)) state.discogsCollectionIds = parsedCol.filter(id => Boolean(ALBUMS[id]));
@@ -1243,11 +1347,186 @@
       document.body.removeChild(ta);
     }
 
-    function triggerScan(modeOverride) {
+    function compressPhotoFile(file, maxDim = 1024, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const objectUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          try {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width >= height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL("image/jpeg", quality);
+            URL.revokeObjectURL(objectUrl);
+            resolve({
+              dataUrl,
+              base64: dataUrl.split(",")[1] || ""
+            });
+          } catch (err) {
+            URL.revokeObjectURL(objectUrl);
+            reject(err);
+          }
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          // Fallback to FileReader if browser can't draw directly
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const d = ev.target.result || "";
+            resolve({ dataUrl: d, base64: String(d).split(",")[1] || "" });
+          };
+          reader.onerror = () => reject(new Error("Could not read photo"));
+          reader.readAsDataURL(file);
+        };
+        img.src = objectUrl;
+      });
+    }
+
+    async function searchCatalogManual(rawQuery) {
+      const q = String(rawQuery || "").trim();
+      if (!q) {
+        showToast("Type an artist, album title, or catalog #");
+        return;
+      }
+      state.manualLookupBusy = true;
+      state.manualLookupResults = [];
+      render();
+      try {
+        let results = [];
+        if (canCallCloudApi()) {
+          const res = await fetch("/.netlify/functions/discogs", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "search",
+              query: q,
+              ...getDiscogsAuthPayload()
+            })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            results = Array.isArray(data.results) ? data.results : [];
+          }
+        }
+        // Fallback to iTunes public search if Discogs search returned nothing (e.g., local preview)
+        if (results.length === 0) {
+          const itRes = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=album&limit=6`);
+          if (itRes.ok) {
+            const itData = await itRes.json();
+            results = (itData.results || []).map(r => ({
+              id: `itunes-${r.collectionId}`,
+              releaseId: "",
+              masterId: "",
+              title: r.collectionName || "Untitled",
+              artist: r.artistName || "Unknown Artist",
+              year: r.releaseDate ? String(r.releaseDate).slice(0, 4) : "Unknown",
+              label: r.copyright || "Vinyl LP",
+              catno: "",
+              format: "Vinyl, LP",
+              cover: (r.artworkUrl100 || "").replace("100x100", "600x600") || VINYL_FALLBACK_SVG,
+              appleAlbumUrl: r.collectionViewUrl || null,
+              appleArtistUrl: r.artistViewUrl || null,
+              genre: r.primaryGenreName || "Vinyl"
+            }));
+          }
+        }
+        state.manualLookupResults = results;
+        if (results.length === 0) {
+          showToast(`No vinyl matches found for "${q}"`);
+        }
+      } catch (err) {
+        showToast(err.message || "Search failed");
+      } finally {
+        state.manualLookupBusy = false;
+        render();
+      }
+    }
+
+    function openSearchedAlbum(hit) {
+      const relId = hit.releaseId ? String(hit.releaseId) : "";
+      const id = relId ? `discogs-${relId}` : (hit.id || `scan-${Date.now()}`);
+      const albumObj = {
+        id,
+        title: hit.title || "Untitled",
+        artist: hit.artist || "Unknown Artist",
+        year: hit.year || "Unknown",
+        label: hit.label || "Vinyl LP",
+        catalogNo: hit.catno || (relId ? `r${relId}` : "LP"),
+        genre: hit.genre || "Vinyl",
+        cover: hit.cover || state.customPhotoUrl || VINYL_FALLBACK_SVG,
+        accent: "#f59e0b",
+        tagline: `${hit.format || "Vinyl, LP"} · ${hit.label || "Discogs"} (${hit.year || ""})`,
+        story: `Matched via Runout catalog search (${hit.artist} — ${hit.title}, ${hit.year || "edition"}). ${hit.label ? `Issued on ${hit.label}${hit.catno ? ` (${hit.catno})` : ""}.` : ""} Open the Discogs release below for full matrix/runout notes, pressing history, and live vinyl listings.`,
+        historicalImportance: relId ? `Cataloged on Discogs as release #${relId}${hit.masterId ? ` (Master #${hit.masterId})` : ""}.` : `Matched in the Runout music catalog.`,
+        titleOrigin: `Released by ${hit.artist || "the artist"}${hit.year && hit.year !== "Unknown" ? ` in ${hit.year}` : ""}.`,
+        genreInfluence: `Filed under ${hit.genre || "Vinyl"}.`,
+        recordingNotes: `Format: ${hit.format || "Vinyl, LP"}.`,
+        personnel: [{ name: hit.artist || "Primary Artist", role: "Artist", note: "Primary credit" }],
+        tracks: [],
+        bestPressings: relId ? [{
+          name: `${hit.year && hit.year !== "Unknown" ? hit.year + " " : ""}${hit.label || "Vinyl"} ${hit.catno ? "(" + hit.catno + ")" : ""}`.trim(),
+          note: `Matched pressing (${hit.format || "Vinyl"}).`,
+          discogsUrl: `https://www.discogs.com/release/${relId}`
+        }] : [],
+        ratings: {
+          historic: { score: "—", note: "Open Discogs below to see community pressing ratings." },
+          audiophile: { score: "—", note: `Format: ${hit.format || "Vinyl, LP"}.` }
+        },
+        pressing: {
+          editionName: `${hit.year && hit.year !== "Unknown" ? hit.year + " " : ""}${hit.label || "Vinyl"} (${hit.format || "LP"})`,
+          runoutMatrix: hit.catno || (relId ? `r${relId}` : "—"),
+          plants: hit.label || "—",
+          hallmarks: hit.format || "Vinyl, LP",
+          marketRange: "Tap Marketplace on Discogs below for live pricing",
+          versionsCount: hit.masterId ? `Master #${hit.masterId} on Discogs` : (relId ? `Release #${relId} on Discogs` : "Catalog Match")
+        },
+        similarAlbums: [],
+        discogs: {
+          masterUrl: hit.masterId ? `https://www.discogs.com/master/${hit.masterId}` : (relId ? `https://www.discogs.com/release/${relId}` : discogsSearchUrl(`${hit.artist} ${hit.title}`)),
+          releaseUrl: relId ? `https://www.discogs.com/release/${relId}` : discogsSearchUrl(`${hit.artist} ${hit.title}`),
+          marketplaceUrl: relId ? `https://www.discogs.com/sell/release/${relId}?ev=rb` : `https://www.discogs.com/sell/list?q=${encodeURIComponent(`${hit.artist} ${hit.title}`)}&format=Vinyl`,
+          releaseId: relId,
+          releaseLabel: relId ? `${hit.label || "Discogs"} ${hit.catno || ""} [r${relId}]`.trim() : `${hit.artist} — ${hit.title}`
+        },
+        appleMusic: {
+          albumId: null,
+          artistId: null,
+          albumUrl: hit.appleAlbumUrl || null,
+          artistUrl: hit.appleArtistUrl || null
+        },
+        isDiscogsImport: true
+      };
+      state.importedAlbums[id] = albumObj;
+      ALBUMS[id] = albumObj;
+      state.selectedAlbumId = id;
+      state.showManualLookup = false;
+      state.manualLookupResults = [];
+      state.customPhotoUrl = null;
+      state.customPhotoBase64 = null;
+      persistCrate();
+      state.storySection = "story";
+      state.activeTab = "story";
+      showToast(`Matched "${albumObj.title}"`);
+      render();
+    }
+
+    async function triggerScan(modeOverride) {
       if (state.isScanning) return;
       state.isScanning = true;
       const mode = modeOverride || state.scanMode;
-      const album = ALBUMS[state.selectedAlbumId];
+      const demoAlbum = ALBUMS[state.selectedAlbumId];
       const overlay = document.getElementById("scan-overlay");
       const img = document.getElementById("scan-overlay-img");
       const badge = document.getElementById("scan-mode-badge");
@@ -1255,25 +1534,98 @@
       const sub = document.getElementById("scan-status-sub");
       const bar = document.getElementById("scan-progress-bar");
 
-      img.src = state.customPhotoUrl || album.cover;
+      // REAL PHOTO SCAN PATH when the user took/uploaded a real album photo
+      if (state.customPhotoBase64) {
+        img.src = state.customPhotoUrl;
+        badge.textContent = mode === "pressing" ? "AI Vision + Deadwax OCR" : "AI Vision + Discogs Match";
+        title.textContent = mode === "pressing" ? "Reading Runout & Label…" : "Identifying Your Album…";
+        sub.textContent = "Analyzing cover art, text & catalog markings";
+        bar.style.width = "30%";
+        overlay.classList.remove("hidden");
+
+        try {
+          if (!canCallCloudApi()) {
+            throw new Error("PREVIEW_MODE");
+          }
+          const res = await fetch("/.netlify/functions/identify", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              imageBase64: state.customPhotoBase64,
+              mimeType: "image/jpeg",
+              scanMode: mode,
+              language: getEffectiveLanguage(),
+              ...getDiscogsAuthPayload()
+            })
+          });
+          bar.style.width = "75%";
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok || !data.album) {
+            if (data.needsApiKey) {
+              throw new Error("NEEDS_GEMINI_KEY");
+            }
+            throw new Error(data.error || `Could not identify album (${res.status})`);
+          }
+
+          const identified = data.album;
+          // Prefer user's photo if Discogs didn't return cover art
+          if (!identified.cover) identified.cover = state.customPhotoUrl;
+          state.importedAlbums[identified.id] = identified;
+          ALBUMS[identified.id] = identified;
+          state.selectedAlbumId = identified.id;
+          state.customPhotoUrl = null;
+          state.customPhotoBase64 = null;
+          persistCrate();
+
+          title.textContent = "Album Identified!";
+          sub.textContent = `${identified.artist} — ${identified.title}`;
+          bar.style.width = "100%";
+
+          setTimeout(() => {
+            overlay.classList.add("hidden");
+            state.isScanning = false;
+            state.storySection = mode === "pressing" ? "pressing" : "story";
+            state.activeTab = "story";
+            showToast(`Identified "${identified.title}"`);
+            render();
+          }, 350);
+          return;
+        } catch (err) {
+          overlay.classList.add("hidden");
+          state.isScanning = false;
+          state.showManualLookup = true;
+          if (err && err.message === "NEEDS_GEMINI_KEY") {
+            showToast("Add GEMINI_API_KEY in Netlify for auto photo AI—or search by title below");
+          } else if (err && err.message === "PREVIEW_MODE") {
+            showToast("Photo AI runs on Netlify—type the album title below to search Discogs now");
+          } else {
+            showToast(err.message || "Couldn't read that photo—try better light or search below");
+          }
+          render();
+          return;
+        }
+      }
+
+      // DEMO LP SCAN PATH (when scanning one of the 3 curated showcase LPs)
+      img.src = demoAlbum.cover;
       badge.textContent = mode === "pressing" ? "Vision OCR + Deadwax Match" : "Cover Recognition + Discogs";
       title.textContent = mode === "pressing" ? "Reading Runout & Label…" : "Analyzing Sleeve Art…";
       sub.textContent = mode === "pressing"
-        ? `Detecting ${album.pressing.ocrHint}`
+        ? `Detecting ${demoAlbum.pressing.ocrHint || demoAlbum.pressing.runoutMatrix}`
         : "Matching visual fingerprint against Discogs Master Releases";
       bar.style.width = "20%";
       overlay.classList.remove("hidden");
 
       setTimeout(() => {
         title.textContent = "Querying Discogs API…";
-        sub.textContent = `Found ${album.artist} — ${album.title} (${album.year})`;
+        sub.textContent = `Found ${demoAlbum.artist} — ${demoAlbum.title} (${demoAlbum.year})`;
         bar.style.width = "62%";
       }, 450);
 
       setTimeout(() => {
         title.textContent = mode === "pressing" ? "Exact Pressing Locked!" : "Compiling Liner Story…";
         sub.textContent = mode === "pressing"
-          ? album.pressing.editionName
+          ? demoAlbum.pressing.editionName
           : "Loading personnel, studio sessions & pressing notes";
         bar.style.width = "95%";
       }, 900);
@@ -1282,7 +1634,7 @@
         overlay.classList.add("hidden");
         state.isScanning = false;
         if (mode === "pressing") {
-          state.pressingVerified[album.id] = true;
+          state.pressingVerified[demoAlbum.id] = true;
           state.storySection = "pressing";
           showToast("Exact pressing verified!");
         } else {
@@ -1293,17 +1645,408 @@
       }, 1300);
     }
 
-    function toggleDiscogsCollection(albumId) {
-      const idx = state.discogsCollectionIds.indexOf(albumId);
-      if (idx === -1) {
-        state.discogsCollectionIds.unshift(albumId);
-        showToast(`Added "${ALBUMS[albumId].title}" to Discogs Collection`);
-      } else {
-        state.discogsCollectionIds.splice(idx, 1);
-        showToast("Removed from Discogs Collection");
+    const VINYL_FALLBACK_SVG = "data:image/svg+xml," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><rect width="300" height="300" fill="#18181b"/><circle cx="150" cy="150" r="118" fill="#09090b" stroke="#27272a" stroke-width="3"/><circle cx="150" cy="150" r="88" fill="none" stroke="#27272a" stroke-width="1.5"/><circle cx="150" cy="150" r="58" fill="none" stroke="#27272a" stroke-width="1.5"/><circle cx="150" cy="150" r="38" fill="#f59e0b"/><circle cx="150" cy="150" r="8" fill="#09090b"/></svg>`
+    );
+
+    function isDiscogsConnected() {
+      const hasOAuth = Boolean(state.discogsOAuthToken && state.discogsOAuthSecret && state.discogsUsername);
+      const hasPat = Boolean(state.discogsToken && state.discogsUsername);
+      return hasOAuth || hasPat;
+    }
+
+    function getDiscogsAuthPayload() {
+      if (state.discogsOAuthToken && state.discogsOAuthSecret) {
+        return {
+          oauthToken: state.discogsOAuthToken,
+          oauthTokenSecret: state.discogsOAuthSecret
+        };
       }
-      persistCrate();
+      if (state.discogsToken) {
+        return { token: state.discogsToken };
+      }
+      return {};
+    }
+
+    function startDiscogsOAuth() {
+      if (!canCallCloudApi()) {
+        showToast("Sign in with Discogs runs on your deployed Netlify site—use a token or public username in preview.");
+        state.showPatFallback = true;
+        render();
+        return;
+      }
+      const returnTo = window.location.origin + window.location.pathname;
+      window.location.href = `/.netlify/functions/discogs-oauth?action=start&returnTo=${encodeURIComponent(returnTo)}`;
+    }
+
+    async function callDiscogsApi(payload) {
+      // 1. Prefer server-side Netlify Function proxy (avoids browser CORS + sets required User-Agent)
+      if (canCallCloudApi()) {
+        try {
+          const res = await fetch("/.netlify/functions/discogs", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (res.status !== 404) {
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+              throw new Error(data.error || `Discogs API error (${res.status})`);
+            }
+            return data;
+          }
+        } catch (err) {
+          if (err && err.message && !err.message.includes("Failed to fetch")) {
+            throw err;
+          }
+        }
+      }
+
+      // 2. Direct browser fallback when running outside Netlify (e.g., local preview)
+      const tokenParam = payload.token ? `token=${encodeURIComponent(payload.token)}` : "";
+      if (payload.action === "identity") {
+        const res = await fetch(`https://api.discogs.com/oauth/identity?${tokenParam}`);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.message || `Invalid Discogs token (${res.status})`);
+        return { ok: true, username: data.username, id: data.id, resourceUrl: data.resource_url };
+      }
+
+      if (payload.action === "import") {
+        const u = encodeURIComponent(payload.username);
+        const page = payload.page || 1;
+        const perPage = payload.perPage || 100;
+        const qs = `per_page=${perPage}&page=${page}&sort=added&sort_order=desc${tokenParam ? "&" + tokenParam : ""}`;
+        const res = await fetch(`https://api.discogs.com/users/${u}/collection/folders/0/releases?${qs}`);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (res.status === 401 || res.status === 403) {
+            throw new Error("Collection is private—connect your Discogs Personal Access Token to import.");
+          }
+          if (res.status === 404) {
+            throw new Error(`Discogs user "${payload.username}" not found.`);
+          }
+          throw new Error(data.message || `Discogs import failed (${res.status})`);
+        }
+        return { ok: true, pagination: data.pagination, releases: data.releases || [] };
+      }
+
+      if (payload.action === "add") {
+        const u = encodeURIComponent(payload.username);
+        const folderId = payload.folderId || 1;
+        const relId = encodeURIComponent(payload.releaseId);
+        try {
+          const res = await fetch(
+            `https://api.discogs.com/users/${u}/collection/folders/${folderId}/releases/${relId}?${tokenParam}`,
+            { method: "POST" }
+          );
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.message || `Discogs returned ${res.status}`);
+          return { ok: true, instanceId: data.instance_id, resourceUrl: data.resource_url };
+        } catch (err) {
+          throw new Error("Direct browser write blocked by Discogs CORS—deploy to Netlify to add directly via server proxy.");
+        }
+      }
+
+      if (payload.action === "remove") {
+        const u = encodeURIComponent(payload.username);
+        const folderId = payload.folderId || 1;
+        const relId = encodeURIComponent(payload.releaseId);
+        const instId = encodeURIComponent(payload.instanceId);
+        try {
+          const res = await fetch(
+            `https://api.discogs.com/users/${u}/collection/folders/${folderId}/releases/${relId}/instances/${instId}?${tokenParam}`,
+            { method: "DELETE" }
+          );
+          if (!res.ok && res.status !== 204) {
+            const data = await res.json().catch(() => ({}));
+            throw new Error(data.message || `Discogs returned ${res.status}`);
+          }
+          return { ok: true };
+        } catch (err) {
+          throw new Error("Direct browser delete blocked by Discogs CORS—deploy to Netlify to sync removals.");
+        }
+      }
+
+      throw new Error("Unsupported Discogs action");
+    }
+
+    async function connectDiscogsToken(rawToken) {
+      const token = String(rawToken || "").trim();
+      if (!token) {
+        showToast("Paste your Discogs Personal Access Token first");
+        return false;
+      }
+      state.discogsBusy = true;
+      state.discogsBusyText = "Verifying Discogs token…";
       render();
+      try {
+        const info = await callDiscogsApi({ action: "identity", token });
+        state.discogsToken = token;
+        state.discogsUsername = info.username;
+        state.discogsTokenDraft = "";
+        state.showDiscogsConnect = false;
+        saveDiscogsAuthLocal();
+        showToast(`Connected Discogs account @${info.username}`);
+        return true;
+      } catch (err) {
+        showToast(err.message || "Could not verify Discogs token");
+        return false;
+      } finally {
+        state.discogsBusy = false;
+        state.discogsBusyText = "";
+        render();
+      }
+    }
+
+    function disconnectDiscogs() {
+      state.discogsToken = "";
+      state.discogsOAuthToken = "";
+      state.discogsOAuthSecret = "";
+      state.discogsUsername = "";
+      state.discogsTokenDraft = "";
+      saveDiscogsAuthLocal();
+      showToast("Signed out of Discogs");
+      render();
+    }
+
+    function buildAlbumFromDiscogsItem(item) {
+      const bi = item.basic_information || {};
+      const relId = String(bi.id || item.id || "");
+      const masterId = bi.master_id ? String(bi.master_id) : "";
+      const artists = Array.isArray(bi.artists) && bi.artists.length
+        ? bi.artists.map(a => String(a.name || "").replace(/\s*\(\d+\)$/, "")).join(", ")
+        : "Unknown Artist";
+      const title = bi.title || "Untitled Release";
+      const year = bi.year ? String(bi.year) : "Unknown";
+      const firstLabel = Array.isArray(bi.labels) && bi.labels[0] ? bi.labels[0] : {};
+      const labelName = firstLabel.name || "Independent";
+      const catno = firstLabel.catno && firstLabel.catno !== "none" ? firstLabel.catno : `r${relId}`;
+      const genres = []
+        .concat(Array.isArray(bi.genres) ? bi.genres : [])
+        .concat(Array.isArray(bi.styles) ? bi.styles : []);
+      const genreStr = genres.slice(0, 2).join(" · ") || "Vinyl LP";
+      const formats = Array.isArray(bi.formats) && bi.formats[0]
+        ? [bi.formats[0].name].concat(bi.formats[0].descriptions || []).filter(Boolean).join(", ")
+        : "Vinyl, LP";
+      const rawCover = bi.cover_image && !bi.cover_image.includes("spacer.gif")
+        ? bi.cover_image
+        : (bi.thumb && !bi.thumb.includes("spacer.gif") ? bi.thumb : VINYL_FALLBACK_SVG);
+      const id = `discogs-${relId}`;
+
+      return {
+        id,
+        title,
+        artist: artists,
+        year,
+        label: labelName,
+        catalogNo: catno,
+        genre: genreStr,
+        cover: rawCover,
+        accent: "#f59e0b",
+        tagline: `${formats} · ${labelName} (${catno})`,
+        story: `Imported from your Discogs collection (${labelName}, catalog ${catno}, ${year}). Pressing format: ${formats}. Open the Discogs release page below to view full track credits, matrix/runout notes, and current marketplace sales.`,
+        historicalImportance: `Cataloged in Discogs under release #${relId}${masterId ? ` (Master #${masterId})` : ""}.`,
+        titleOrigin: `Released by ${artists} on ${labelName}${year !== "Unknown" ? ` in ${year}` : ""}.`,
+        genreInfluence: `Filed under ${genres.join(", ") || "Vinyl"} on Discogs.`,
+        recordingNotes: `Format details from Discogs: ${formats}.`,
+        personnel: [
+          { name: artists, role: "Primary Artist", note: "Listed on Discogs release" }
+        ],
+        tracks: [],
+        bestPressings: [
+          {
+            name: `${year !== "Unknown" ? year + " " : ""}${labelName} (${catno})`,
+            note: `Your matched Discogs pressing (${formats}).`,
+            discogsUrl: `https://www.discogs.com/release/${relId}`
+          }
+        ],
+        ratings: {
+          historic: { score: "—", note: "Imported from your Discogs collection; scan or open Discogs for community rating." },
+          audiophile: { score: "—", note: `Pressing format: ${formats}.` }
+        },
+        pressing: {
+          editionName: `${year !== "Unknown" ? year + " " : ""}${labelName} (${formats})`,
+          runoutMatrix: catno,
+          plants: labelName,
+          hallmarks: formats,
+          marketRange: "Tap Marketplace on Discogs below for live pricing",
+          versionsCount: masterId ? `Master #${masterId} on Discogs` : `Release #${relId} on Discogs`
+        },
+        similarAlbums: [],
+        discogs: {
+          masterUrl: masterId ? `https://www.discogs.com/master/${masterId}` : `https://www.discogs.com/release/${relId}`,
+          releaseUrl: `https://www.discogs.com/release/${relId}`,
+          marketplaceUrl: `https://www.discogs.com/sell/release/${relId}?ev=rb`,
+          releaseId: relId,
+          releaseLabel: `${labelName} ${catno} [r${relId}]`
+        },
+        appleMusic: {
+          albumId: null,
+          artistId: null,
+          albumUrl: null,
+          artistUrl: null
+        },
+        isDiscogsImport: true
+      };
+    }
+
+    async function importDiscogsCollection(overrideUsername) {
+      const targetUser = String(overrideUsername || state.discogsUsername || state.discogsPublicUserDraft || "").trim();
+      if (!targetUser) {
+        state.showDiscogsConnect = true;
+        showToast("Enter your Discogs token or public username to import");
+        render();
+        return;
+      }
+      state.discogsImportBusy = true;
+      state.discogsBusyText = `Importing @${targetUser} from Discogs…`;
+      render();
+
+      try {
+        // Map curated releaseIds so imported copies link directly to curated story pages
+        const curatedByReleaseId = {};
+        ALBUM_ORDER.forEach(aid => {
+          const rid = ALBUMS[aid] && ALBUMS[aid].discogs && ALBUMS[aid].discogs.releaseId;
+          if (rid) curatedByReleaseId[String(rid)] = aid;
+        });
+
+        let page = 1;
+        let totalPages = 1;
+        let importedCount = 0;
+        let totalFetched = 0;
+        const maxPages = 3; // Up to 300 records in one smooth pass
+
+        while (page <= totalPages && page <= maxPages) {
+          state.discogsBusyText = page === 1
+            ? `Importing @${targetUser} from Discogs…`
+            : `Importing page ${page} of ${Math.min(totalPages, maxPages)}…`;
+          render();
+
+          const useOwnAuth = state.discogsUsername && state.discogsUsername.toLowerCase() === targetUser.toLowerCase();
+          const data = await callDiscogsApi({
+            action: "import",
+            username: targetUser,
+            ...(useOwnAuth ? getDiscogsAuthPayload() : {}),
+            page,
+            perPage: 100
+          });
+
+          const releases = Array.isArray(data.releases) ? data.releases : [];
+          totalPages = (data.pagination && data.pagination.pages) ? data.pagination.pages : 1;
+          totalFetched += releases.length;
+
+          releases.forEach(item => {
+            const bi = item.basic_information || {};
+            const relId = String(bi.id || item.id || "");
+            if (!relId) return;
+
+            let albumId = curatedByReleaseId[relId];
+            if (!albumId) {
+              const built = buildAlbumFromDiscogsItem(item);
+              albumId = built.id;
+              state.importedAlbums[albumId] = built;
+              ALBUMS[albumId] = built;
+            }
+
+            if (item.instance_id) {
+              state.discogsInstanceMap[albumId] = String(item.instance_id);
+            }
+            if (!state.discogsCollectionIds.includes(albumId)) {
+              state.discogsCollectionIds.push(albumId);
+            }
+            if (!state.crateIds.includes(albumId)) {
+              state.crateIds.unshift(albumId);
+              importedCount += 1;
+            }
+          });
+
+          page += 1;
+          if (page <= totalPages && page <= maxPages) {
+            await new Promise(r => setTimeout(r, 650));
+          }
+        }
+
+        state.showDiscogsConnect = false;
+        persistCrate();
+        if (totalFetched === 0) {
+          showToast(`No records found in @${targetUser}'s Discogs collection`);
+        } else if (importedCount > 0) {
+          showToast(`Imported ${importedCount} ${importedCount === 1 ? "record" : "records"} from @${targetUser} on Discogs`);
+        } else {
+          showToast(`Shelf is already up to date with @${targetUser} (${totalFetched} checked)`);
+        }
+      } catch (err) {
+        showToast(err.message || "Discogs import failed");
+      } finally {
+        state.discogsImportBusy = false;
+        state.discogsBusyText = "";
+        render();
+      }
+    }
+
+    async function toggleDiscogsCollection(albumId) {
+      const album = ALBUMS[albumId];
+      if (!album || !album.discogs || !album.discogs.releaseId) {
+        showToast("No Discogs release ID matched for this album");
+        return;
+      }
+      if (!isDiscogsConnected()) {
+        state.showDiscogsConnect = true;
+        showToast("Connect your Discogs token to add directly to Discogs");
+        render();
+        return;
+      }
+      if (state.discogsBusy) return;
+
+      const idx = state.discogsCollectionIds.indexOf(albumId);
+      const isAdding = idx === -1;
+      state.discogsBusy = true;
+      state.discogsBusyText = isAdding ? "Adding to Discogs…" : "Removing from Discogs…";
+      render();
+
+      try {
+        if (isAdding) {
+          const res = await callDiscogsApi({
+            action: "add",
+            ...getDiscogsAuthPayload(),
+            username: state.discogsUsername,
+            releaseId: album.discogs.releaseId,
+            folderId: 1
+          });
+          state.discogsCollectionIds.unshift(albumId);
+          if (res.instanceId) {
+            state.discogsInstanceMap[albumId] = String(res.instanceId);
+          }
+          persistCrate();
+          showToast(`Added "${album.title}" to @${state.discogsUsername} on Discogs`);
+        } else {
+          const instanceId = state.discogsInstanceMap[albumId];
+          if (instanceId) {
+            await callDiscogsApi({
+              action: "remove",
+              ...getDiscogsAuthPayload(),
+              username: state.discogsUsername,
+              releaseId: album.discogs.releaseId,
+              instanceId,
+              folderId: 1
+            });
+            delete state.discogsInstanceMap[albumId];
+            state.discogsCollectionIds.splice(idx, 1);
+            persistCrate();
+            showToast(`Removed "${album.title}" from Discogs Collection`);
+          } else {
+            state.discogsCollectionIds.splice(idx, 1);
+            persistCrate();
+            showToast("Unmarked locally (open Discogs to delete older copies)");
+          }
+        }
+      } catch (err) {
+        showToast(err.message || "Discogs sync failed");
+      } finally {
+        state.discogsBusy = false;
+        state.discogsBusyText = "";
+        render();
+      }
     }
 
     function toggleCrateSelect(albumId) {
@@ -1325,23 +2068,69 @@
       render();
     }
 
-    function bulkAddShelfToDiscogs(targetIds) {
+    async function bulkAddShelfToDiscogs(targetIds) {
       if (!targetIds || targetIds.length === 0) return;
-      let addedCount = 0;
-      targetIds.forEach(id => {
-        if (ALBUMS[id] && !state.discogsCollectionIds.includes(id)) {
-          state.discogsCollectionIds.unshift(id);
-          addedCount += 1;
-        }
-      });
-      persistCrate();
-      state.selectedCrateIds = [];
-      if (addedCount > 0) {
-        showToast(`Added ${addedCount} ${addedCount === 1 ? "album" : "albums"} to Discogs Collection`);
-      } else {
-        showToast("All selected albums are already in Discogs");
+      if (!isDiscogsConnected()) {
+        state.showDiscogsConnect = true;
+        showToast("Connect your Discogs token first to add to your real collection");
+        render();
+        return;
       }
-      render();
+      if (state.discogsBusy) return;
+
+      const toAdd = targetIds.filter(id =>
+        ALBUMS[id] && ALBUMS[id].discogs && ALBUMS[id].discogs.releaseId && !state.discogsCollectionIds.includes(id)
+      );
+      if (toAdd.length === 0) {
+        showToast("All selected albums are already synced to Discogs");
+        return;
+      }
+
+      state.discogsBusy = true;
+      let addedCount = 0;
+      let firstError = "";
+
+      try {
+        for (let i = 0; i < toAdd.length; i++) {
+          const id = toAdd[i];
+          const album = ALBUMS[id];
+          state.discogsBusyText = `Syncing ${i + 1}/${toAdd.length} to Discogs…`;
+          render();
+          try {
+            const res = await callDiscogsApi({
+              action: "add",
+              ...getDiscogsAuthPayload(),
+              username: state.discogsUsername,
+              releaseId: album.discogs.releaseId,
+              folderId: 1
+            });
+            state.discogsCollectionIds.unshift(id);
+            if (res.instanceId) {
+              state.discogsInstanceMap[id] = String(res.instanceId);
+            }
+            addedCount += 1;
+          } catch (err) {
+            if (!firstError) firstError = err.message || "Discogs error";
+            if (firstError.includes("CORS")) break;
+          }
+          if (i < toAdd.length - 1) {
+            await new Promise(r => setTimeout(r, 1100));
+          }
+        }
+        persistCrate();
+        state.selectedCrateIds = [];
+        if (addedCount > 0 && !firstError) {
+          showToast(`Added ${addedCount} ${addedCount === 1 ? "album" : "albums"} to @${state.discogsUsername} on Discogs`);
+        } else if (addedCount > 0 && firstError) {
+          showToast(`Added ${addedCount}/${toAdd.length} (${firstError})`);
+        } else {
+          showToast(firstError || "Could not add to Discogs");
+        }
+      } finally {
+        state.discogsBusy = false;
+        state.discogsBusyText = "";
+        render();
+      }
     }
 
     function exportDiscogsCsv(targetIds) {
@@ -1363,7 +2152,7 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = "why-kneel-discogs-import.csv";
+      link.download = "runout-discogs-import.csv";
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -1427,19 +2216,51 @@
         <div class="min-h-full flex flex-col px-5 pt-2 pb-6">
           <!-- Top Header -->
           <div class="flex items-center justify-between mb-3">
-            <div>
-              <div class="flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                <span class="text-[11px] font-semibold tracking-wide text-amber-400">why kneel?</span>
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img src="data:image/jpeg;base64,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" alt="Runout logo" class="w-9 h-9 rounded-xl object-cover shrink-0 shadow-md ring-1 ring-amber-400/35" />
+              <div class="min-w-0">
+                <span class="block text-[11px] font-semibold tracking-wide text-amber-400 leading-tight">Runout</span>
+                <h1 class="text-base font-semibold text-white tracking-tight truncate">${t("pointVinyl")}</h1>
               </div>
-              <h1 class="text-lg font-semibold text-white tracking-tight">${t("pointVinyl")}</h1>
             </div>
-            <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-xs font-medium text-zinc-200 transition">
-              <i data-lucide="image-plus" class="w-3.5 h-3.5 text-amber-400"></i>
-              <span>${t("photo")}</span>
-              <input id="photo-upload-input" type="file" accept="image/*" capture="environment" class="hidden" />
-            </label>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" id="toggle-manual-lookup-btn" title="Search by title or catalog #" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-amber-400 transition">
+                <i data-lucide="search" class="w-3.5 h-3.5"></i>
+              </button>
+              <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-400 hover:bg-amber-300 text-xs font-bold text-zinc-950 transition">
+                <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                <span>${t("photo")}</span>
+                <input id="photo-upload-input" type="file" accept="image/*" capture="environment" class="hidden" />
+              </label>
+            </div>
           </div>
+
+          ${state.showManualLookup ? `
+            <div class="mb-3 p-3 rounded-2xl bg-zinc-900/95 border border-amber-400/40 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-amber-400">Search Any Vinyl (Title, Artist or Catalog #)</span>
+                <button type="button" id="close-manual-lookup-btn" class="text-[11px] text-zinc-400 hover:text-white">Close</button>
+              </div>
+              <form id="manual-lookup-form" class="flex gap-2">
+                <input id="manual-lookup-input" type="text" value="${(state.manualLookupQuery || '').replace(/"/g, '&quot;')}" placeholder="e.g. Radiohead OK Computer or CL 1355" class="flex-1 px-3 py-2 rounded-xl bg-black/60 border border-zinc-700 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400" />
+                <button type="submit" ${state.manualLookupBusy ? 'disabled' : ''} class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-bold shrink-0">${state.manualLookupBusy ? '…' : 'Find'}</button>
+              </form>
+              ${state.manualLookupResults.length > 0 ? `
+                <div class="max-h-44 overflow-y-auto space-y-1.5 pt-1">
+                  ${state.manualLookupResults.map((hit, idx) => `
+                    <button type="button" data-search-hit-idx="${idx}" class="manual-hit-btn w-full flex items-center gap-2.5 p-2 rounded-xl bg-zinc-950/80 hover:bg-zinc-800 border border-zinc-800 text-left transition">
+                      <img src="${hit.cover || VINYL_FALLBACK_SVG}" alt="" class="w-9 h-9 rounded-lg object-cover shrink-0 bg-zinc-800" />
+                      <div class="min-w-0 flex-1">
+                        <p class="text-xs font-semibold text-white truncate">${hit.title}</p>
+                        <p class="text-[10.5px] text-zinc-400 truncate">${hit.artist}${hit.year && hit.year !== 'Unknown' ? ' · ' + hit.year : ''}${hit.catno ? ' · ' + hit.catno : ''}</p>
+                      </div>
+                      <i data-lucide="chevron-right" class="w-4 h-4 text-zinc-500 shrink-0"></i>
+                    </button>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
 
           <!-- Scan Mode Segmented Pill -->
           <div class="grid grid-cols-2 p-1 rounded-xl bg-zinc-900/90 border border-zinc-800/80 mb-4">
@@ -1777,13 +2598,35 @@
               </p>
 
               <div class="space-y-2.5">
-                <button type="button" id="discogs-add-collection-btn" class="w-full flex items-center justify-between p-3.5 rounded-xl border transition ${state.discogsCollectionIds.includes(album.id) ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200 hover:bg-emerald-500/20' : 'bg-amber-400 hover:bg-amber-300 border-amber-400 text-zinc-950'}">
+                <button type="button" id="discogs-add-collection-btn" ${state.discogsBusy ? 'disabled' : ''} class="w-full flex items-center justify-between p-3.5 rounded-xl border transition ${state.discogsCollectionIds.includes(album.id) ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200 hover:bg-emerald-500/20' : 'bg-amber-400 hover:bg-amber-300 border-amber-400 text-zinc-950'} ${state.discogsBusy ? 'opacity-70 cursor-wait' : ''}">
                   <div class="text-left min-w-0 pr-2">
-                    <p class="text-xs font-bold">${state.discogsCollectionIds.includes(album.id) ? t('inDiscogsCol') : t('addDiscogsCol')}</p>
-                    <p class="text-[11px] ${state.discogsCollectionIds.includes(album.id) ? 'text-emerald-300/80' : 'text-zinc-800'} truncate">${state.discogsCollectionIds.includes(album.id) ? 'Logged in app · Tap release below to sync on Discogs' : album.discogs.releaseLabel}</p>
+                    <p class="text-xs font-bold">${state.discogsBusy ? (state.discogsBusyText || 'Syncing…') : (state.discogsCollectionIds.includes(album.id) ? t('inDiscogsCol') : t('addDiscogsCol'))}</p>
+                    <p class="text-[11px] ${state.discogsCollectionIds.includes(album.id) ? 'text-emerald-300/80' : 'text-zinc-800'} truncate">${state.discogsCollectionIds.includes(album.id) ? (isDiscogsConnected() ? `Synced to @${state.discogsUsername} on Discogs` : 'In your Discogs list') : (isDiscogsConnected() ? `Add to @${state.discogsUsername} · ${album.discogs.releaseLabel}` : 'Connect Discogs token to add directly')}</p>
                   </div>
-                  <i data-lucide="${state.discogsCollectionIds.includes(album.id) ? 'check-circle-2' : 'plus-circle'}" class="w-4 h-4 shrink-0"></i>
+                  <i data-lucide="${state.discogsBusy ? 'loader-2' : (state.discogsCollectionIds.includes(album.id) ? 'check-circle-2' : 'plus-circle')}" class="w-4 h-4 shrink-0 ${state.discogsBusy ? 'animate-spin' : ''}"></i>
                 </button>
+
+                ${state.showDiscogsConnect && !isDiscogsConnected() ? `
+                  <div class="p-3.5 rounded-xl bg-zinc-950/90 border border-amber-400/40 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-semibold text-amber-400">Sign in with Discogs</span>
+                      <button type="button" id="close-discogs-connect-btn" class="text-[11px] text-zinc-400 hover:text-white">Close</button>
+                    </div>
+                    <button type="button" class="discogs-oauth-start-btn w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-bold transition">
+                      <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
+                      <span>Sign in with Discogs</span>
+                    </button>
+                    <button type="button" class="toggle-pat-fallback-btn text-[11px] text-zinc-400 hover:text-zinc-200 underline">
+                      ${state.showPatFallback ? 'Hide Personal Access Token' : 'Or paste a Personal Access Token'}
+                    </button>
+                    ${state.showPatFallback ? `
+                      <form id="inline-discogs-token-form" class="flex gap-2 pt-1">
+                        <input id="inline-discogs-token-input" type="password" value="${(state.discogsTokenDraft || '').replace(/"/g, '&quot;')}" placeholder="Discogs Personal Access Token" class="flex-1 px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400" />
+                        <button type="submit" class="px-3 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-semibold shrink-0">Connect</button>
+                      </form>
+                    ` : ''}
+                  </div>
+                ` : ''}
 
                 <a href="${album.discogs.releaseUrl}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3.5 rounded-xl bg-zinc-800/90 hover:bg-zinc-800 border border-zinc-700/80 text-white transition">
                   <div class="min-w-0 pr-2">
@@ -1944,10 +2787,16 @@
               <h1 class="text-xl font-bold text-white tracking-tight">${t("myCrate")}</h1>
               <p class="text-xs text-zinc-400">${state.crateIds.length} ${state.crateIds.length === 1 ? 'record' : 'records'} on shelf · ${state.crateIds.filter(id => state.discogsCollectionIds.includes(id)).length} in Discogs</p>
             </div>
-            <button type="button" id="crate-go-scan" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-400 text-zinc-950 text-xs font-semibold hover:bg-amber-300 transition">
-              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-              <span>${t("scanLp")}</span>
-            </button>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="crate-import-discogs-btn" ${state.discogsImportBusy ? 'disabled' : ''} class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-100 text-xs font-semibold transition ${state.discogsImportBusy ? 'opacity-70 cursor-wait' : ''}">
+                <i data-lucide="${state.discogsImportBusy ? 'loader-2' : 'download'}" class="w-3.5 h-3.5 text-amber-400 ${state.discogsImportBusy ? 'animate-spin' : ''}"></i>
+                <span>${state.discogsImportBusy ? 'Importing…' : 'Import'}</span>
+              </button>
+              <button type="button" id="crate-go-scan" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-400 text-zinc-950 text-xs font-semibold hover:bg-amber-300 transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>${t("scanLp")}</span>
+              </button>
+            </div>
           </div>
 
           <!-- Username & Cross-Device Cloud Sync Card -->
@@ -2008,6 +2857,41 @@
             `}
           </div>
 
+          ${state.showDiscogsConnect ? `
+            <div class="mb-3.5 p-3.5 rounded-2xl bg-zinc-900/95 border border-amber-400/45 space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-1.5">
+                  <i data-lucide="disc-3" class="w-4 h-4 text-amber-400"></i>
+                  <span class="text-xs font-bold text-white">Connect or Import from Discogs</span>
+                </div>
+                <button type="button" id="close-discogs-connect-btn" class="text-[11px] text-zinc-400 hover:text-white">Close</button>
+              </div>
+              <div class="space-y-2">
+                <p class="text-[11px] text-zinc-300 font-medium">1. Sign in with Discogs (Add &amp; Import Private/Public)</p>
+                <button type="button" class="discogs-oauth-start-btn w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-bold transition">
+                  <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
+                  <span>Sign in with Discogs</span>
+                </button>
+                <button type="button" class="toggle-pat-fallback-btn text-[10.5px] text-zinc-400 hover:text-zinc-200 underline">
+                  ${state.showPatFallback ? 'Hide Personal Access Token option' : 'Or use a Personal Access Token instead'}
+                </button>
+                ${state.showPatFallback ? `
+                  <form id="inline-discogs-token-form" class="flex gap-2 pt-0.5">
+                    <input id="inline-discogs-token-input" type="password" value="${(state.discogsTokenDraft || '').replace(/"/g, '&quot;')}" placeholder="Discogs Personal Access Token" class="flex-1 px-3 py-2 rounded-xl bg-black/60 border border-zinc-700 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400" />
+                    <button type="submit" ${state.discogsBusy ? 'disabled' : ''} class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold shrink-0">${state.discogsBusy ? '…' : 'Connect'}</button>
+                  </form>
+                ` : ''}
+              </div>
+              <div class="pt-2 border-t border-zinc-800 space-y-1.5">
+                <p class="text-[11px] text-zinc-300 font-medium">2. Quick Public Import (Read-Only, No Token Needed)</p>
+                <form id="public-discogs-import-form" class="flex gap-2">
+                  <input id="public-discogs-user-input" type="text" value="${(state.discogsPublicUserDraft || '').replace(/"/g, '&quot;')}" placeholder="Discogs username" class="flex-1 px-3 py-2 rounded-xl bg-black/60 border border-zinc-700 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400" />
+                  <button type="submit" ${state.discogsImportBusy ? 'disabled' : ''} class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-100 text-xs font-semibold shrink-0">${state.discogsImportBusy ? 'Importing…' : 'Import'}</button>
+                </form>
+              </div>
+            </div>
+          ` : ''}
+
           <!-- Search Input -->
           <div class="relative mb-3">
             <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
@@ -2033,6 +2917,9 @@
                 <button type="button" id="empty-scan-btn" class="w-full px-4 py-2 rounded-full bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-semibold transition">
                   ${t("openScanner")}
                 </button>
+                <button type="button" id="empty-import-discogs-btn" class="w-full px-4 py-2 rounded-full bg-zinc-800 hover:bg-zinc-700 border border-amber-400/40 text-amber-300 text-xs font-semibold transition">
+                  Import My Discogs Collection
+                </button>
                 <button type="button" id="load-demo-shelf-btn" class="w-full px-4 py-2 rounded-full bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 text-xs font-medium transition">
                   ${t("loadDemoLps")}
                 </button>
@@ -2053,9 +2940,9 @@
                 <span class="text-[11px] text-zinc-400">${selectedVisible.length > 0 ? `${selectedVisible.length} selected` : `${unsyncedCount} not yet in Discogs`}</span>
               </div>
               <div class="grid grid-cols-5 gap-2">
-                <button type="button" id="bulk-add-discogs-btn" class="col-span-3 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-bold transition">
-                  <i data-lucide="layers" class="w-3.5 h-3.5 shrink-0"></i>
-                  <span class="truncate">${selectedVisible.length > 0 ? `Add ${selectedVisible.length} to Discogs` : `Add All (${visibleIds.length}) to Discogs`}</span>
+                <button type="button" id="bulk-add-discogs-btn" ${state.discogsBusy ? 'disabled' : ''} class="col-span-3 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-bold transition ${state.discogsBusy ? 'opacity-70 cursor-wait' : ''}">
+                  <i data-lucide="${state.discogsBusy ? 'loader-2' : 'layers'}" class="w-3.5 h-3.5 shrink-0 ${state.discogsBusy ? 'animate-spin' : ''}"></i>
+                  <span class="truncate">${state.discogsBusy ? (state.discogsBusyText || 'Syncing…') : (selectedVisible.length > 0 ? `Add ${selectedVisible.length} to Discogs` : `Add All (${visibleIds.length}) to Discogs`)}</span>
                 </button>
                 <button type="button" id="export-discogs-csv-btn" class="col-span-2 flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-100 text-xs font-medium transition">
                   <i data-lucide="download" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
@@ -2113,9 +3000,12 @@
 
       return `
         <div class="px-5 pt-2 pb-8 min-h-full flex flex-col space-y-4">
-          <div>
-            <h1 class="text-xl font-bold text-white tracking-tight">${t("settingsTitle")}</h1>
-            <p class="text-xs text-zinc-400">${t("settingsSub")}</p>
+          <div class="flex items-center gap-3">
+            <img src="data:image/jpeg;base64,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" alt="Runout logo" class="w-10 h-10 rounded-xl object-cover shrink-0 shadow-md ring-1 ring-amber-400/35" />
+            <div>
+              <h1 class="text-xl font-bold text-white tracking-tight">${t("settingsTitle")}</h1>
+              <p class="text-xs text-zinc-400">${t("settingsSub")}</p>
+            </div>
           </div>
 
           <!-- Appearance: Day / Night / Auto -->
@@ -2211,6 +3101,59 @@
             </p>
           </div>
 
+          <!-- Discogs Account (Real 2-Way API Sync & Import) -->
+          <div class="p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <i data-lucide="disc-3" class="w-4 h-4 text-amber-400"></i>
+                <span class="text-xs font-semibold uppercase tracking-wider text-zinc-300">Discogs Account</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${isDiscogsConnected() ? 'bg-emerald-500/15 text-emerald-300' : 'bg-zinc-800 text-zinc-400'}">
+                ${isDiscogsConnected() ? '@' + state.discogsUsername : 'Not Connected'}
+              </span>
+            </div>
+
+            ${isDiscogsConnected() ? `
+              <p class="text-[11px] text-zinc-400 leading-snug">
+                Connected as <span class="text-white font-semibold">@${state.discogsUsername}</span>. Adding records writes directly to your real Discogs Collection (Uncategorized folder).
+              </p>
+              <div class="flex items-center gap-2">
+                <button type="button" id="settings-import-discogs-btn" ${state.discogsImportBusy ? 'disabled' : ''} class="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-bold transition">
+                  <i data-lucide="${state.discogsImportBusy ? 'loader-2' : 'download'}" class="w-3.5 h-3.5 ${state.discogsImportBusy ? 'animate-spin' : ''}"></i>
+                  <span>${state.discogsImportBusy ? (state.discogsBusyText || 'Importing…') : 'Import Collection to Shelf'}</span>
+                </button>
+                <a href="https://www.discogs.com/user/${encodeURIComponent(state.discogsUsername)}/collection" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium transition">
+                  Open
+                </a>
+                <button type="button" id="settings-disconnect-discogs-btn" class="px-2.5 py-2 rounded-xl bg-zinc-800 hover:bg-red-500/20 text-zinc-400 hover:text-red-300 text-xs font-medium transition">
+                  Unlink
+                </button>
+              </div>
+            ` : `
+              <p class="text-[11px] text-zinc-400 leading-snug">
+                Sign in with your own Discogs account to add LPs directly to your collection and import your existing records.
+              </p>
+              <button type="button" class="discogs-oauth-start-btn w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-bold transition">
+                <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
+                <span>Sign in with Discogs</span>
+              </button>
+              <button type="button" class="toggle-pat-fallback-btn text-[11px] text-zinc-400 hover:text-zinc-200 underline">
+                ${state.showPatFallback ? 'Hide Personal Access Token' : 'Or connect with a Personal Access Token'}
+              </button>
+              ${state.showPatFallback ? `
+                <div class="space-y-2 pt-1">
+                  <p class="text-[10.5px] text-zinc-400">
+                    Get a token at <a href="https://www.discogs.com/settings/developers" target="_blank" rel="noopener noreferrer" class="text-amber-400 underline">discogs.com/settings/developers</a>:
+                  </p>
+                  <form id="settings-discogs-token-form" class="flex gap-2">
+                    <input id="settings-discogs-token-input" type="password" value="${(state.discogsTokenDraft || '').replace(/"/g, '&quot;')}" placeholder="Paste Discogs Personal Access Token" class="flex-1 px-3 py-2 rounded-xl bg-zinc-950/80 border border-zinc-800 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400" />
+                    <button type="submit" ${state.discogsBusy ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold shrink-0">${state.discogsBusy ? '…' : 'Connect'}</button>
+                  </form>
+                </div>
+              ` : ''}
+            `}
+          </div>
+
           <!-- Default Streaming App -->
           <div class="p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/80">
             <div class="flex items-center gap-2 mb-3">
@@ -2259,23 +3202,28 @@
         btn.addEventListener("click", () => {
           state.selectedAlbumId = btn.dataset.selectAlbum;
           state.customPhotoUrl = null;
+          state.customPhotoBase64 = null;
           render();
         });
       });
 
-      // Photo upload preview
+      // Real camera / photo upload with automatic iPhone resize & auto-scan
       const photoInput = document.getElementById("photo-upload-input");
       if (photoInput) {
-        photoInput.addEventListener("change", (e) => {
+        photoInput.addEventListener("change", async (e) => {
           const file = e.target.files && e.target.files[0];
           if (!file) return;
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            state.customPhotoUrl = ev.target.result;
-            showToast("Photo loaded — tap shutter to scan");
+          try {
+            showToast("Preparing photo…");
+            const { dataUrl, base64 } = await compressPhotoFile(file, 1024, 0.82);
+            state.customPhotoUrl = dataUrl;
+            state.customPhotoBase64 = base64;
             render();
-          };
-          reader.readAsDataURL(file);
+            // Automatically scan the captured album photo right away
+            triggerScan();
+          } catch (err) {
+            showToast("Could not read photo—try again");
+          }
         });
       }
 
@@ -2283,9 +3231,43 @@
       if (clearPhoto) {
         clearPhoto.addEventListener("click", () => {
           state.customPhotoUrl = null;
+          state.customPhotoBase64 = null;
           render();
         });
       }
+
+      const toggleManualBtn = document.getElementById("toggle-manual-lookup-btn");
+      if (toggleManualBtn) {
+        toggleManualBtn.addEventListener("click", () => {
+          state.showManualLookup = !state.showManualLookup;
+          render();
+        });
+      }
+      const closeManualBtn = document.getElementById("close-manual-lookup-btn");
+      if (closeManualBtn) {
+        closeManualBtn.addEventListener("click", () => {
+          state.showManualLookup = false;
+          render();
+        });
+      }
+      const manualForm = document.getElementById("manual-lookup-form");
+      if (manualForm) {
+        manualForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const inp = document.getElementById("manual-lookup-input");
+          searchCatalogManual(inp ? inp.value : state.manualLookupQuery);
+        });
+      }
+      const manualInp = document.getElementById("manual-lookup-input");
+      if (manualInp) {
+        manualInp.addEventListener("input", (e) => { state.manualLookupQuery = e.target.value; });
+      }
+      document.querySelectorAll(".manual-hit-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.searchHitIdx);
+          if (state.manualLookupResults[idx]) openSearchedAlbum(state.manualLookupResults[idx]);
+        });
+      });
 
       // Shutter button
       const shutter = document.getElementById("shutter-btn");
@@ -2533,6 +3515,100 @@
           render();
         });
       }
+
+      const crateImportBtn = document.getElementById("crate-import-discogs-btn");
+      if (crateImportBtn) {
+        crateImportBtn.addEventListener("click", () => {
+          if (isDiscogsConnected()) importDiscogsCollection();
+          else {
+            state.showDiscogsConnect = !state.showDiscogsConnect;
+            render();
+          }
+        });
+      }
+
+      const emptyImportBtn = document.getElementById("empty-import-discogs-btn");
+      if (emptyImportBtn) {
+        emptyImportBtn.addEventListener("click", () => {
+          if (isDiscogsConnected()) importDiscogsCollection();
+          else {
+            state.showDiscogsConnect = true;
+            render();
+          }
+        });
+      }
+
+      const closeDiscogsConnect = document.getElementById("close-discogs-connect-btn");
+      if (closeDiscogsConnect) {
+        closeDiscogsConnect.addEventListener("click", () => {
+          state.showDiscogsConnect = false;
+          render();
+        });
+      }
+
+      const inlineTokenForm = document.getElementById("inline-discogs-token-form");
+      if (inlineTokenForm) {
+        inlineTokenForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const inp = document.getElementById("inline-discogs-token-input");
+          connectDiscogsToken(inp ? inp.value : state.discogsTokenDraft);
+        });
+      }
+      const inlineTokenInp = document.getElementById("inline-discogs-token-input");
+      if (inlineTokenInp) {
+        inlineTokenInp.addEventListener("input", (e) => { state.discogsTokenDraft = e.target.value; });
+      }
+
+      const pubImportForm = document.getElementById("public-discogs-import-form");
+      if (pubImportForm) {
+        pubImportForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const inp = document.getElementById("public-discogs-user-input");
+          importDiscogsCollection(inp ? inp.value : state.discogsPublicUserDraft);
+        });
+      }
+      const pubImportInp = document.getElementById("public-discogs-user-input");
+      if (pubImportInp) {
+        pubImportInp.addEventListener("input", (e) => { state.discogsPublicUserDraft = e.target.value; });
+      }
+
+      const settingsTokenForm = document.getElementById("settings-discogs-token-form");
+      if (settingsTokenForm) {
+        settingsTokenForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const inp = document.getElementById("settings-discogs-token-input");
+          connectDiscogsToken(inp ? inp.value : state.discogsTokenDraft);
+        });
+      }
+      const settingsTokenInp = document.getElementById("settings-discogs-token-input");
+      if (settingsTokenInp) {
+        settingsTokenInp.addEventListener("input", (e) => { state.discogsTokenDraft = e.target.value; });
+      }
+
+      const settingsImportBtn = document.getElementById("settings-import-discogs-btn");
+      if (settingsImportBtn) {
+        settingsImportBtn.addEventListener("click", async () => {
+          await importDiscogsCollection();
+          state.activeTab = "crate";
+          render();
+        });
+      }
+
+      const settingsDisconnectBtn = document.getElementById("settings-disconnect-discogs-btn");
+      if (settingsDisconnectBtn) {
+        settingsDisconnectBtn.addEventListener("click", () => disconnectDiscogs());
+      }
+
+      document.querySelectorAll(".discogs-oauth-start-btn").forEach(btn => {
+        btn.addEventListener("click", () => startDiscogsOAuth());
+      });
+
+      document.querySelectorAll(".toggle-pat-fallback-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.showPatFallback = !state.showPatFallback;
+          render();
+        });
+      });
     }
 
     function render() {

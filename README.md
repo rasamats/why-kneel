@@ -1,9 +1,16 @@
-# why kneel?
+# Runout
 
-iOS-style vinyl story, pressing, Discogs, and cross-device cloud shelf app.
+Vinyl record photo scanner, liner-notes companion, cross-device `@username` shelf, and multi-user **Sign in with Discogs** (OAuth 1.0a) sync & import.
 
-## Deploy with Cross-Device Username Sync (GitHub + Netlify)
-1. Upload all files in this folder (`index.html`, `package.json`, `netlify.toml`, `README.md`, and `netlify/functions/shelf.mjs`) to your `why-kneel` GitHub repository.
-2. Connect the repo in Netlify (**Add new site -> Import an existing project -> GitHub**).
-3. Netlify automatically installs `@netlify/blobs` and deploys `/.netlify/functions/shelf` — zero database setup or API keys required.
-4. Open the live URL on any iPhone, iPad, or laptop, enter your `@username` in **My Crate**, and your shelf syncs automatically across every device.
+## 1. Deploy to Netlify
+Upload the contents of `runout/` to your public GitHub repo and connect it to Netlify. Never commit keys or tokens to GitHub.
+
+## 2. Enable Real Album Photo Recognition (1-Time Setup)
+1. Get a free Gemini API key at https://aistudio.google.com/apikey.
+2. In Netlify, go to **Site configuration → Environment variables** and add:
+   - `GEMINI_API_KEY` = your Gemini API key
+3. Redeploy. Taking a photo of any LP cover, center label, or runout now sends it to `netlify/functions/identify.mjs` (Gemini Vision + Discogs + Apple Music enrichment) and generates the full story in your selected language.
+
+## 3. Enable "Sign in with Discogs" for All Users (1-Time Setup)
+1. Create an app at https://www.discogs.com/settings/developers and copy your Consumer Key & Secret.
+2. Add `DISCOGS_CONSUMER_KEY` and `DISCOGS_CONSUMER_SECRET` to Netlify Environment Variables and redeploy.
